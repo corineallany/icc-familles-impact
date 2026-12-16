@@ -71,8 +71,10 @@
  // Inline, compact attendance checkboxes in the report itself.
  const previousOpen=window.openReporting;
  window.openReporting=async function(id){
+   const m=(db.meetings||[]).find(x=>+x.id===+id);
+   if(m?.family_id&&familyPaused(m.family_id,m.scheduled_date))return alert('Aucun reporting ne peut être renseigné pendant une période de pause.');
    await previousOpen(id);
-   const m=(db.meetings||[]).find(x=>+x.id===+id),sheet=modal.querySelector('.reporting-sheet');if(!m||!sheet||!m.family_id)return;
+   const sheet=modal.querySelector('.reporting-sheet');if(!m||!sheet||!m.family_id)return;
    const old=sheet.querySelector('.report-section-head')?.closest('.report-section');
    if(old)old.remove();
    const rows=(db.assignments||[]).filter(a=>+a.family_id===+m.family_id&&!a.ends_at).map(a=>(db.members||[]).find(x=>+x.id===+a.member_id)).filter(x=>x&&x.active!==false);
