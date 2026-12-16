@@ -59,10 +59,22 @@
    const exists=(db.reports||[]).find(r=>+r.meeting_id===+m.id);if(exists)return openReportingReadV207(m.id);
    closeModal();return openReporting(+m.id);
  };
+ const oldOpenOccurrence=window.openOccurrence;
+ window.openOccurrence=function(o){
+   if(typeof oldOpenOccurrence==='function')oldOpenOccurrence(o);
+   if(dir()&&o?.template&&modal){
+     const card=modal.querySelector('.modal-card');
+     if(card&&!card.querySelector('.v281-occurrence-edit')){
+       const box=document.createElement('div');box.className='row-actions v281-occurrence-edit';
+       const b=document.createElement('button');b.type='button';b.className='primary';b.textContent='Modifier la rencontre';
+       b.onclick=()=>editGlobalOccurrenceV199(o.template.id,o.originalDate||o.date);box.appendChild(b);card.appendChild(box);
+     }
+   }
+ };
  const oldOpenMeeting=window.openMeeting;
  window.openMeeting=function(id){
    const m=(db.meetings||[]).find(x=>+x.id===+id);if(!m)return;
-   const actions='<div class="row-actions"><button class="primary" onclick="openAttendance(\'meeting\','+id+')">✓ Gérer les présences</button>'+(dir()?'<button class="ghost" onclick="window.v281EditMeeting('+id+')">Modifier la fiche</button>':'')+(dir()&&m.template_version_id?'<button class="ghost" onclick="editGlobalOccurrenceV199('+m.template_version_id+',\''+(m.original_scheduled_date||m.scheduled_date)+'\')">Modifier la rencontre globale</button>':'')+'</div>';
+   const actions='<div class="row-actions"><button class="primary" onclick="openAttendance(\'meeting\','+id+')">✓ Gérer les présences</button>'+(dir()&&!m.template_version_id?'<button class="ghost" onclick="scheduleChange(\'meeting\','+id+',\'postponed\')">Reporter</button><button class="ghost danger" onclick="scheduleChange(\'meeting\','+id+',\'cancelled\')">Annuler</button>':'')+(dir()?'<button class="ghost" onclick="window.v281EditMeeting('+id+')">Modifier la fiche</button>':'')+(dir()&&m.template_version_id?'<button class="ghost" onclick="editGlobalOccurrenceV199('+m.template_version_id+',\''+(m.original_scheduled_date||m.scheduled_date)+'\')">Modifier la rencontre globale</button>':'')+'</div>';
    if(!dir())return oldOpenMeeting(id);
    modal.innerHTML='<div class="modal-card wide v281-modal"><button class="close" onclick="closeModal()">×</button><p class="eyebrow">FICHE RENCONTRE</p><h2>'+h(m.title)+'</h2><p>'+h(dateLabel(m.scheduled_date))+' · '+h(familyName(m.family_id))+'</p><p class="muted">'+h(m.theme||'Thème non renseigné')+'</p>'+actions+'</div>';
    modal.classList.remove('hidden');
