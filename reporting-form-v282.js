@@ -43,5 +43,11 @@
    const q=await sb.from('prayer_leadership_segments').insert(segs.map(x=>({...x,meeting_id:mid,family_id:fid,segment_date:date})));
    if(q.error)throw q.error;
  };
+
+ window.reportingPrayerSummaryV207=function(meetingId,segs=[]){
+   if(!Array.isArray(segs)||!segs.length)return '<div class="report-section"><p class="eyebrow">PRIÈRE</p><h3>Conducteurs de prière</h3><p class="muted">Aucune donnée de prière enregistrée pour cette rencontre.</p></div>';
+   const group=(kind,label)=>{const rows=segs.filter(x=>x.segment_kind===kind);if(!rows.length)return '';const names=[...new Set(rows.filter(x=>x.member_id).map(x=>memberName(x.member_id)))];const comment=rows.find(x=>x.observations)?.observations;return '<div class="family-row"><div><b>'+label+'</b><div class="muted">'+(names.length?names.map(h).join(', '):'Personne non précisée')+(comment?' · '+h(comment):'')+'</div></div></div>'};
+   return '<div class="report-section"><p class="eyebrow">PRIÈRE</p><h3>Conducteurs de prière</h3>'+group('FI_OUVERTURE','Prière de début')+group('FI_CLOTURE','Prière de fin')+'</div>';
+ };
  console.log('[FI] Reporting form refinement v282 loaded');
 })();
