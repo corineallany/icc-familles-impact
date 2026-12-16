@@ -2,8 +2,8 @@
 (function(){
  const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const oldOpen=window.openReporting;
- window.openReporting=async function(id){
-   await oldOpen(id);
+ window.openReporting=async function(id,target=null){
+   await oldOpen(id,target);
    const m=(db.meetings||[]).find(x=>+x.id===+id);if(!m)return;
    const sheet=modal.querySelector('.reporting-sheet');if(!sheet)return;
    sheet.querySelectorAll('.report-section').forEach(sec=>{
