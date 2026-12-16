@@ -126,10 +126,10 @@
   };
   window.remindSelectedReportingV223=async function(){
     if(!isDir())return alert('Seule la Direction peut relancer les FI.');
-    const ids=[...(window.reportingSelectionV223||[])];if(!ids.length)return;
+    const ids=[...(typeof reportingSelectionV223!=='undefined'?reportingSelectionV223:[])];if(!ids.length)return;
     if(!confirm('Envoyer une relance pour les Reporting sélectionnés ?'))return;
     let ok=0;for(const id of ids){const q=await sb.rpc('remind_reporting',{p_meeting:+id});if(!q.error)ok++}
-    window.reportingSelectionV223.clear();alert(ok+' relance(s) traitée(s).');render();
+    if(typeof reportingSelectionV223!=='undefined')reportingSelectionV223.clear();alert(ok+' relance(s) traitée(s).');render();
   };
 
   const previousReportingPage=window.reportingPage;
