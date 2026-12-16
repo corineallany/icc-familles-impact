@@ -5,8 +5,6 @@
     'Planning':()=>planning(),
     'FI & FIJ':()=>familyPage(),
     'Membres':()=>membersPage(),
-    'Rencontres':()=>meetingsPage(),
-    'Programmes & événements':()=>programsPage(),
     'Reporting':()=>reportingPage(),
     'Carte':()=>mapPage(),
     'Pilotage':()=>pilotage(),
