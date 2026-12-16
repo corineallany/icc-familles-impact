@@ -20,6 +20,7 @@
     const today=todayISO(), out=[], seen=new Set();
     const add=(date,meeting,occurrence)=>{
       if(!date || date>today || hasReportForDate(fid,date))return;
+      const fam=(db.families||[]).find(f=>+f.id===+fid);if((db.pauses||[]).some(p=>p.active!==false&&p.starts_on<=date&&p.ends_on>=date&&(p.scope==='BOTH'||p.scope===fam?.family_type)))return;
       const key=+fid+':'+date;
       if(seen.has(key))return;
       if(meeting && !isPastMeeting(meeting))return;
@@ -72,16 +73,21 @@
     const familyField=isDir()
       ? '<label>FI / FIJ<select id="reportStartFamilyV280" onchange="updateReportingStartFamilyV280()">'+allowed.map(f=>'<option value="'+f.id+'" '+(+f.id===+chosen.id?'selected':'')+'>'+escHtml(f.name)+'</option>').join('')+'</select></label>'
       : '<div class="report-family-lock"><span class="muted">FI concernée</span><strong>'+escHtml(chosen.name)+'</strong><input type="hidden" id="reportStartFamilyV280" value="'+chosen.id+'"></div>';
-    modal.innerHTML='<div class="modal-card report-start-modal"><button class="close" onclick="closeModal()">×</button><div class="report-hero"><div><p class="eyebrow">ESPACE REPORTING</p><h2>Faire mon reporting</h2><p class="muted">Choisissez la date de la rencontre à renseigner.</p></div></div><div class="form-stack">'+familyField+'<label>Date de la rencontre<input id="reportStartDateV280" type="date" value="'+escHtml(prefillDate)+'" list="reportStartDateListV280"></label><datalist id="reportStartDateListV280"></datalist><label>Dates de rencontres non reportées<select id="reportStartSuggestionV280" onchange="selectReportingSuggestedDateV280()"><option value="">Chargement des dates…</option></select></label><p class="muted" id="reportStartInfoV280"></p><button class="primary" onclick="startReportingV280()">Continuer vers le formulaire</button></div></div>';
+    modal.innerHTML='<div class="modal-card report-start-modal v285-start"><button class="close" onclick="closeModal()">×</button><div class="report-hero"><div><p class="eyebrow">ESPACE REPORTING</p><h2>Faire mon reporting</h2><p class="muted">Choisissez la FI et la date. Le formulaire apparaîtra juste en dessous.</p></div></div><div class="form-stack">'+familyField+'<label>Date de la rencontre<input id="reportStartDateV280" type="date" value="'+escHtml(prefillDate)+'" onchange="startReportingV280()"></label><p class="muted" id="reportStartInfoV280">Sélectionnez une date pour afficher les informations de la rencontre.</p><div id="reportInlineFormV280"></div></div></div>';
     modal.classList.remove('hidden');
-    refreshDateSuggestions();
+    if(prefillDate)startReportingV280();
   };
+  let reportingInlineLoadingV285=false;
   window.startReportingV280=async function(){
-    const fid=+(document.getElementById('reportStartFamilyV280')?.value||0),date=document.getElementById('reportStartDateV280')?.value;
+    if(reportingInlineLoadingV285)return;
+    const fid=+(document.getElementById('reportStartFamilyV280')?.value||0),date=document.getElementById('reportStartDateV280')?.value,container=document.getElementById('reportInlineFormV280'),info=document.getElementById('reportStartInfoV280');
+    if(!date){if(container)container.innerHTML='';return}
     if(!fid || !canEditFamily(fid))return alert('Vous ne pouvez pas créer de reporting pour cette FI/FIJ.');
-    if(!date)return alert('Choisissez la date de la rencontre.');
     const candidate=eligibleReportingDates(fid).find(x=>x.date===date);
-    if(!candidate)return alert('Cette date ne correspond pas à une rencontre du jour ou passée sans reporting. Choisissez une date proposée.');
+    if(!candidate)return alert('Cette date ne correspond pas à une rencontre passée ou du jour sans reporting, ou se trouve dans une période de pause.');
+    if(container)container.innerHTML='<div class="v285-loading">Préparation du formulaire…</div>';
+    if(info)info.textContent='Chargement des informations de la rencontre…';
+    reportingInlineLoadingV285=true;
     try{
       let meeting=candidate.meeting;
       if(!meeting && candidate.occurrence){
@@ -92,9 +98,12 @@
       }
       if(!meeting)meeting=meetingFor(fid,date);
       if(!meeting)throw new Error('Rencontre introuvable pour cette date.');
-      if(hasReportForDate(fid,date))return alert('Un reporting existe déjà pour cette FI à cette date.');
-      return openReporting(+meeting.id);
-    }catch(e){console.error('[FI reporting] opening selected date',e);alert(typeof frenchError==='function'?frenchError(e):e.message||'Impossible d’ouvrir le reporting.')}
+      if(hasReportForDate(fid,date))throw new Error('Un reporting existe déjà pour cette FI à cette date.');
+      if(info)info.textContent='Rencontre chargée : '+(meeting.title||'Rencontre')+' · '+familyLabel(fid);
+      if(typeof window.openReporting!=='function')throw new Error('Le formulaire de reporting est indisponible.');
+      await window.openReporting(+meeting.id,container);
+    }catch(err){console.error('[FI reporting] inline selected date',err);if(container)container.innerHTML='<p class="v285-error">'+(typeof escHtml==='function'?escHtml(err.message):'Impossible de charger le formulaire.')+'</p>'}
+    finally{reportingInlineLoadingV285=false}
   };
 
   const previousPermission=window.permissionAllowsV207;
