@@ -8,7 +8,7 @@
    const sheet=modal.querySelector('.reporting-sheet');if(!sheet)return;
    sheet.querySelectorAll('.report-section').forEach(sec=>{
      const label=sec.querySelector('.eyebrow')?.textContent?.trim().toUpperCase()||'';
-     if(label==='TENUE DE LA RENCONTRE'||label==='DÉROULÉ')sec.remove();
+     if(label==='TENUE DE LA RENCONTRE'||label==='DÉROULÉ'||label==='FORMATION À LA PRIÈRE')sec.remove();
    });
    const held=document.createElement('input');held.type='checkbox';held.id='repHeldYes';held.checked=true;held.hidden=true;sheet.appendChild(held);
    const breakdown=document.createElement('input');breakdown.type='checkbox';breakdown.id='repBreakdownEnabled';breakdown.checked=false;breakdown.hidden=true;sheet.appendChild(breakdown);
