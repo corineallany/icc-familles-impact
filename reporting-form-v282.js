@@ -5,10 +5,10 @@
  window.openReporting=async function(id,target=null){
    await oldOpen(id,target);
    const m=(db.meetings||[]).find(x=>+x.id===+id);if(!m)return;
-   const sheet=modal.querySelector('.reporting-sheet');if(!sheet)return;
+   const sheet=(target||modal).querySelector('.reporting-sheet');if(!sheet)return;
    sheet.querySelectorAll('.report-section').forEach(sec=>{
      const label=sec.querySelector('.eyebrow')?.textContent?.trim().toUpperCase()||'';
-     if(label==='TENUE DE LA RENCONTRE'||label==='DÉROULÉ'||label==='FORMATION À LA PRIÈRE')sec.remove();
+     if(label==='TENUE DE LA RENCONTRE'||label==='DÉROULÉ'||label==='FORMATION À LA PRIÈRE'||label==='PRIÈRE')sec.remove();
    });
    const held=document.createElement('input');held.type='checkbox';held.id='repHeldYes';held.checked=true;held.hidden=true;sheet.appendChild(held);
    const breakdown=document.createElement('input');breakdown.type='checkbox';breakdown.id='repBreakdownEnabled';breakdown.checked=false;breakdown.hidden=true;sheet.appendChild(breakdown);
