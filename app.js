@@ -2,8 +2,8 @@ const SUPABASE_URL='https://uaxjqsocbegjappkjscs.supabase.co';
 const SUPABASE_KEY='sb_publishable_lS_d8jGZc9ioVDVy_NYHfA_MCnDGmY-';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const ROLE_LABELS={pasteur:'Pasteur',super_admin:'Super Admin',responsable_fi:'Responsable FI',responsable_fij:'Responsable FIJ',coordinateur_fi:'Coordinateur FI',coordinateur_fij:'Coordinateur FIJ',pilote:'Pilote',copilote:'Copilote'};
-const items=['Tableau de bord','Planning','FI & FIJ','Membres','Rencontres','Programmes & événements','Reporting','Carte','Pilotage','Paramètres'];
-const icons=['▦','▣','⌂','♙','◷','◆','✓','⌖','⌁','⚙'];
+const items=['Tableau de bord','Planning','FI & FIJ','Membres','Reporting','Carte','Pilotage','Paramètres'];
+const icons=['▦','▣','⌂','♙','✓','⌖','⌁','⚙'];
 const SECTEURS=['Centre-ville','Gare','Miroir','Bollée','Glonnières','Sablons','Université','Heuzé - Saint-Georges','Maillets - Bellevue','Villaret - Madeleine','Pontlieue','Batignolles','Maroc - Pavoine','Riffaudières','Banjan - Fontenelles','Gallière','Vauguyon','Oasis','Allonnes','Arnage','Coulaines','Yvré-l’Évêque','Rouillon','La Chapelle-Saint-Aubin','Saint-Saturnin'];
 const SECTOR_COORDS={Gare:[47.995,0.192],Miroir:[47.989,0.188],'Bollée':[48.002,0.218],'Glonnières':[47.975,0.205],Sablons:[47.990,0.224],'Université':[48.019,0.155],Allonnes:[47.968,0.160],Arnage:[47.926,0.188],Heuzé:[48.011,0.229],'Heuzé - Saint-Georges':[48.011,0.229]};
 function pageFromHash(){const raw=decodeURIComponent((location.hash||'').replace(/^#/,'')).trim();return raw==='Accueil'||items.includes(raw)?raw:'Accueil'}
