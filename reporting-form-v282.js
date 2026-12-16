@@ -1,0 +1,47 @@
+/* FI Reporting form refinement v282 */
+(function(){
+ const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const oldOpen=window.openReporting;
+ window.openReporting=async function(id){
+   await oldOpen(id);
+   const m=(db.meetings||[]).find(x=>+x.id===+id);if(!m)return;
+   const sheet=modal.querySelector('.reporting-sheet');if(!sheet)return;
+   sheet.querySelectorAll('.report-section').forEach(sec=>{
+     const label=sec.querySelector('.eyebrow')?.textContent?.trim().toUpperCase()||'';
+     if(label==='TENUE DE LA RENCONTRE'||label==='DÉROULÉ')sec.remove();
+   });
+   const held=document.createElement('input');held.type='checkbox';held.id='repHeldYes';held.checked=true;held.hidden=true;sheet.appendChild(held);
+   const breakdown=document.createElement('input');breakdown.type='checkbox';breakdown.id='repBreakdownEnabled';breakdown.checked=false;breakdown.hidden=true;sheet.appendChild(breakdown);
+   ['repActualStart','repActualEnd'].forEach(id=>{const x=document.createElement('input');x.type='hidden';x.id=id;sheet.appendChild(x)});
+   const previous=await getFIPrayerSegmentsV272(id);
+   const memberOptions=()=>{
+     let html=typeof prayerMemberOptions==='function'?prayerMemberOptions(m.family_id,null):'<option value="">Choisir une personne</option>';
+     return html.replace('— Conducteur —','Choisir une personne');
+   };
+   const rows=(kind)=>previous.filter(x=>x.segment_kind===kind).map(x=>'<div class="v282-person"><select class="v282-person-select">'+memberOptions().replace('value="'+x.member_id+'"','value="'+x.member_id+'" selected')+'</select><button type="button" class="ghost danger" onclick="this.parentElement.remove()">Retirer</button></div>').join('');
+   const makeGroup=(kind,label)=>'<div class="v282-prayer-group" data-kind="'+kind+'"><div class="v282-prayer-head"><h4>'+label+'</h4><button type="button" class="ghost" onclick="window.v282AddPrayerPerson(this)">＋ Ajouter une personne</button></div><div class="v282-people">'+(rows(kind)||'<div class="v282-person"><select class="v282-person-select">'+memberOptions()+'</select><button type="button" class="ghost danger" onclick="this.parentElement.remove()">Retirer</button></div>')+'</div><label>Commentaire commun<textarea class="v282-comment" rows="2" placeholder="Précisez s’il s’agit de la prière de début ou de fin, et ajoutez une observation commune.">'+h(previous.find(x=>x.segment_kind===kind)?.observations||'')+'</textarea></label></div>';
+   const prayer=document.createElement('section');prayer.className='report-section v282-prayer';prayer.innerHTML='<p class="eyebrow">PRIÈRE</p><h3>Conducteurs de prière</h3><p class="muted">Ajoutez une ou plusieurs personnes. Le commentaire est commun à toutes les personnes de ce groupe.</p>'+makeGroup('FI_OUVERTURE','Prière de début')+makeGroup('FI_CLOTURE','Prière de fin');
+   const conductor=sheet.querySelector('#repConductor')?.closest('.report-section');
+   if(conductor)conductor.after(prayer);else sheet.querySelector('.report-hero')?.after(prayer);
+   const style=document.createElement('style');style.textContent='.v282-prayer-group{padding:14px 0;border-top:1px solid var(--border,#e5e7eb);margin-top:12px}.v282-prayer-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.v282-prayer-head h4{margin:0}.v282-person{display:flex;gap:8px;align-items:center;margin:9px 0}.v282-person select{flex:1;min-width:0}.v282-prayer-group textarea{width:100%;margin-top:6px}.v282-prayer-group label{display:block;margin-top:12px}@media(max-width:600px){.v282-prayer-head{align-items:flex-start;flex-direction:column}.v282-person{align-items:stretch}}';sheet.appendChild(style);
+ };
+ window.v282AddPrayerPerson=function(btn){
+   const group=btn.closest('.v282-prayer-group'),fid=+(db.meetings||[]).find(x=>+x.id===+(document.querySelector('.report-savebar button')?.getAttribute('onclick')||'').match(/\d+/)?.[0])?.family_id||0;
+   const options=typeof prayerMemberOptions==='function'?prayerMemberOptions(fid,null):'<option value="">Choisir une personne</option>';
+   const row=document.createElement('div');row.className='v282-person';row.innerHTML='<select class="v282-person-select">'+options+'</select><button type="button" class="ghost danger" onclick="this.parentElement.remove()">Retirer</button>';group.querySelector('.v282-people').appendChild(row);
+ };
+ window.collectFIPrayerSegmentsV271=function(){
+   return [...document.querySelectorAll('.v282-prayer-group')].flatMap(group=>{
+     const kind=group.dataset.kind,comment=group.querySelector('.v282-comment')?.value.trim()||null;
+     return [...group.querySelectorAll('.v282-person-select')].map(select=>({segment_kind:kind,start_time:null,end_time:null,duration_minutes:0,member_id:select.value?+select.value:null,observed_level:null,appreciation:null,observations:comment}));
+   }).filter(x=>x.member_id);
+ };
+ window.saveFIPrayerSegmentsV271=async function(mid,fid,date){
+   const segs=window.collectFIPrayerSegmentsV271();
+   const del=await sb.from('prayer_leadership_segments').delete().eq('meeting_id',mid).in('segment_kind',['FI_OUVERTURE','FI_CLOTURE']);if(del.error)throw del.error;
+   if(!segs.length)return;
+   const q=await sb.from('prayer_leadership_segments').insert(segs.map(x=>({...x,meeting_id:mid,family_id:fid,segment_date:date})));
+   if(q.error)throw q.error;
+ };
+ console.log('[FI] Reporting form refinement v282 loaded');
+})();
