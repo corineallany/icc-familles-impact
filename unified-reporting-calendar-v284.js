@@ -123,6 +123,20 @@
    const html=previousPlanning();
    const wrap=document.createElement('div');wrap.innerHTML=html;
    const legend=wrap.querySelector('.legend');if(legend){legend.innerHTML='<span class="leg fi">FI</span><span class="leg fij">FIJ</span><span class="leg pause">Pause</span>'}
+   // Rebuild pause markers only on the usual meeting weekdays, once per date.
+   const cells=[...wrap.querySelectorAll('.calendar .cal-cell')];
+   const first=new Date(calDate.getFullYear(),calDate.getMonth(),1),gridStart=new Date(first);
+   gridStart.setDate(1-((first.getDay()+6)%7));
+   cells.forEach((cell,index)=>{
+     cell.querySelectorAll('.ev-pause').forEach(x=>x.remove());
+     const d=new Date(gridStart);d.setDate(gridStart.getDate()+index);const iso=dateISO(d);
+     const scheduledTypes=new Set();
+     (db.templates||[]).filter(t=>t.active).forEach(t=>{
+       const v=activeVersion(t,iso);if(!v||v.weekday==null||d.getDay()!==(v.weekday%7))return;
+       if((db.pauses||[]).some(p=>p.active!==false&&p.starts_on<=iso&&p.ends_on>=iso&&(p.scope==='BOTH'||p.scope===t.family_type)))scheduledTypes.add(t.family_type);
+     });
+     if(scheduledTypes.size){const marker=document.createElement('div');marker.className='cal-event ev-pause';marker.textContent='Pause';cell.appendChild(marker)}
+   });
    const toolbar=wrap.querySelector('.calendar-shell .toolbar');
    if(toolbar){const btn=document.createElement('button');btn.className='primary v284-add-meeting';btn.textContent='＋ Ajouter une rencontre';btn.setAttribute('onclick','openExtraMeetingCreate()');toolbar.appendChild(btn)}
    return wrap.innerHTML;
