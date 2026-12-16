@@ -1,0 +1,148 @@
+/* v281 — Design system éditorial compact : identité FI conservée, formulaires plus lisibles. */
+:root{
+  --fi-editorial-ink:#172033;
+  --fi-editorial-muted:#697386;
+  --fi-editorial-line:#e2e6ed;
+  --fi-editorial-soft:#f7f8fb;
+  --fi-editorial-paper:#fff;
+}
+#workspace main{padding-top:26px}
+#workspace main>header{margin-bottom:16px!important}
+#workspace main>header h1,
+#workspace #app h1,
+#workspace #app h2,
+#workspace #app h3,
+.modal-card h1,.modal-card h2,.modal-card h3{
+  font-family:Georgia,"Times New Roman",serif;
+  font-weight:500;
+  letter-spacing:-.025em;
+  color:var(--fi-editorial-ink);
+}
+#workspace main>header h1{font-size:clamp(25px,3vw,32px);line-height:1.12}
+#workspace #app h2,.modal-card h2{font-size:clamp(21px,2.4vw,27px);line-height:1.18}
+#workspace #app h3,.modal-card h3{font-size:19px;line-height:1.25}
+#workspace #app p{line-height:1.55}
+#workspace #app .card,
+#workspace #app .page-card,
+.modal-card{
+  border:1px solid var(--fi-editorial-line);
+  border-radius:13px;
+  box-shadow:none;
+}
+#workspace #app .card{padding:16px;margin-bottom:12px}
+#workspace #app .grid{gap:11px}
+#workspace #app .section-grid{gap:12px;margin-top:12px}
+#workspace #app .metric{min-height:0}
+#workspace #app .metric strong{font-family:Georgia,"Times New Roman",serif;font-size:26px;font-weight:500;margin-top:4px}
+#workspace #app .muted{color:var(--fi-editorial-muted);line-height:1.45}
+#workspace #app .eyebrow,.modal-card .eyebrow{font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+#workspace #app .family-row,
+#workspace #app .meeting,
+#workspace #app .alert{padding:10px 0;border-color:var(--fi-editorial-line)}
+#workspace #app .pill{font-weight:650;letter-spacing:.01em}
+#workspace #app button,
+.modal-card button{transition:background-color .15s ease,border-color .15s ease,transform .15s ease}
+#workspace #app .primary,.modal-card .primary{
+  min-height:42px;padding:10px 16px;border-radius:9px;font-weight:650;
+}
+#workspace #app .ghost,.modal-card .ghost{
+  min-height:40px;padding:9px 13px;border-radius:9px;
+}
+#workspace #app form,
+#workspace #app .form-stack,
+.modal-card form,
+.modal-card .form-stack{
+  display:grid;gap:14px;
+}
+#workspace #app label,
+.modal-card label{
+  display:grid;gap:6px;min-width:0;
+  color:var(--fi-editorial-ink);font-size:13px;font-weight:650;
+}
+#workspace #app input:not([type=checkbox]):not([type=radio]):not([type=range]),
+#workspace #app select,
+#workspace #app textarea,
+.modal-card input:not([type=checkbox]):not([type=radio]):not([type=range]),
+.modal-card select,
+.modal-card textarea{
+  width:100%;min-width:0;min-height:43px;
+  padding:10px 12px;
+  border:1px solid #dce1e9;border-radius:9px;
+  background:#fbfcfe;color:var(--fi-editorial-ink);
+  font:inherit;font-size:14px;line-height:1.4;
+  box-shadow:none;
+}
+#workspace #app textarea,.modal-card textarea{min-height:88px;resize:vertical}
+#workspace #app input:focus,
+#workspace #app select:focus,
+#workspace #app textarea:focus,
+.modal-card input:focus,
+.modal-card select:focus,
+.modal-card textarea:focus{
+  outline:2px solid #081d6626;outline-offset:1px;border-color:#081d66;
+}
+#workspace #app input::placeholder,
+#workspace #app textarea::placeholder,
+.modal-card input::placeholder,
+.modal-card textarea::placeholder{color:#9aa3b2;opacity:1}
+#workspace #app input[type=checkbox],
+#workspace #app input[type=radio],
+.modal-card input[type=checkbox],
+.modal-card input[type=radio]{accent-color:#081d66}
+#workspace #app .form-row,
+.modal-card .form-row{gap:12px;align-items:start}
+#workspace #app .form-section,
+#workspace #app .report-section,
+.modal-card .form-section,
+.modal-card .report-section{
+  margin:12px 0;padding:14px 0;
+  border:0;border-top:1px solid var(--fi-editorial-line);
+  border-radius:0;background:transparent;
+}
+#workspace #app .report-section h3{margin:0 0 8px}
+#workspace #app .report-section label{margin:10px 0}
+#workspace #app .report-savebar{
+  background:rgba(255,255,255,.97);
+  padding:12px 0 4px;margin-top:14px;
+  border-top:1px solid var(--fi-editorial-line);
+}
+.modal{padding:12px}
+.modal-card{padding:24px;max-height:calc(100dvh - 24px);overflow:auto}
+.modal-card .form-stack{margin-top:16px}
+.modal-card .close{min-width:36px;min-height:36px}
+#workspace #app .toolbar{gap:10px}
+#workspace #app .toolbar h2,
+#workspace #app .toolbar h3{margin:0}
+#workspace #app .table-wrap,
+#workspace #app table{font-size:13px}
+#workspace #app th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--fi-editorial-muted)}
+#workspace #app td,#workspace #app th{padding:10px 9px}
+@media(max-width:900px){
+  #workspace #app .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #workspace #app .section-grid{grid-template-columns:1fr}
+}
+@media(max-width:700px){
+  #workspace main{padding:18px 14px 28px}
+  #workspace main>header{padding-right:0!important;min-height:0!important;margin-bottom:14px!important}
+  #workspace main>header h1{font-size:27px}
+  #workspace #app .card{padding:14px;border-radius:12px}
+  #workspace #app .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  #workspace #app .metric strong{font-size:23px}
+  #workspace #app .form-row,
+  .modal-card .form-row{grid-template-columns:1fr!important}
+  .modal-card{width:min(100%,620px);padding:20px 16px;border-radius:14px}
+  #workspace #app input:not([type=checkbox]):not([type=radio]):not([type=range]),
+  #workspace #app select,
+  .modal-card input:not([type=checkbox]):not([type=radio]):not([type=range]),
+  .modal-card select{min-height:46px;font-size:16px}
+  #workspace #app textarea,.modal-card textarea{font-size:16px}
+  #workspace #app .report-savebar .primary{width:100%}
+}
+@media(max-width:420px){
+  #workspace main{padding-left:12px;padding-right:12px}
+  #workspace #app .grid{grid-template-columns:1fr 1fr}
+  #workspace #app .card{padding:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  #workspace #app button,.modal-card button{transition:none}
+}
