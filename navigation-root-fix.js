@@ -6,6 +6,7 @@
     'FI & FIJ':()=>familyPage(),
     'Membres':()=>membersPage(),
     'Reporting':()=>reportingPage(),
+    'Multiplication':()=>multiplication(),
     'Carte':()=>mapPage(),
     'Pilotage':()=>pilotage(),
     'Paramètres':()=>settingsPage()
