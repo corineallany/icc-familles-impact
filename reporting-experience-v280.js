@@ -75,7 +75,7 @@
       : '<div class="report-family-lock"><span class="muted">FI concernée</span><strong>'+escHtml(chosen.name)+'</strong><input type="hidden" id="reportStartFamilyV280" value="'+chosen.id+'"></div>';
     modal.innerHTML='<div class="modal-card report-start-modal v285-start"><button class="close" onclick="closeModal()">×</button><div class="report-hero"><div><p class="eyebrow">ESPACE REPORTING</p><h2>Faire mon reporting</h2><p class="muted">Choisissez la FI et la date de la rencontre.</p></div></div><div class="form-stack">'+familyField+'<label class="report-start-date-field">Date de la rencontre<input id="reportStartDateV280" type="date" value="'+escHtml(prefillDate)+'" onfocus="this.dataset.previousValue=this.value" onchange="this.dataset.selectedByUser=\'1\';document.getElementById(\'reportStartInfoV280\').textContent=\'Date sélectionnée. Appuyez sur Afficher le formulaire.\'"></label><button type="button" class="primary" id="reportStartContinueV280" onclick="startReportingV280()">Afficher le formulaire</button><p class="muted" id="reportStartInfoV280">Sélectionnez une date, puis appuyez sur « Afficher le formulaire ».</p><div id="reportInlineFormV280"></div></div></div>';
     modal.classList.remove('hidden');
-    if(prefillDate){const dateEl=document.getElementById('reportStartDateV280');if(dateEl)dateEl.dataset.selectedByUser='1';startReportingV280();}
+    if(prefillDate){const dateEl=document.getElementById('reportStartDateV280');if(dateEl)dateEl.dataset.selectedByUser='1';const info=document.getElementById('reportStartInfoV280');if(info)info.textContent='Date proposée. Vérifiez-la puis appuyez sur « Afficher le formulaire ». ';}
   };
   let reportingInlineLoadingV285=false;
   window.startReportingV280=async function(){
