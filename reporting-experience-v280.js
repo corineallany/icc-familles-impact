@@ -20,7 +20,7 @@
     const today=todayISO(), out=[], seen=new Set();
     const add=(date,meeting,occurrence)=>{
       if(!date || date>today || hasReportForDate(fid,date))return;
-      const fam=(db.families||[]).find(f=>+f.id===+fid);const paused=(db.pauses||[]).some(p=>p.active!==false&&p.starts_on<=date&&p.ends_on>=date&&(p.scope==='BOTH'||p.scope===fam?.family_type));if(paused&&!meeting)return;
+      const fam=(db.families||[]).find(f=>+f.id===+fid);const paused=(db.pauses||[]).some(p=>p.active!==false&&p.starts_on<=date&&p.ends_on>=date&&(p.scope==='BOTH'||p.scope===fam?.family_type));if(paused)return;
       const key=+fid+':'+date;
       if(seen.has(key))return;
       if(meeting && !isPastMeeting(meeting))return;
