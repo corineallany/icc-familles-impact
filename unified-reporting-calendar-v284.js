@@ -16,7 +16,7 @@
  function reportGroups(){
    const map=new Map(),now=today();
    const add=(date,fid,title,meeting,occ)=>{
-     if(!date||date>now||!fid)return;
+     if(!date||date>now||!fid||familyPaused(fid,date))return;
      if(!map.has(date))map.set(date,{date,items:[]});
      const items=map.get(date).items;
      if(items.some(x=>+x.fid===+fid))return;
