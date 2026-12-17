@@ -61,8 +61,7 @@ window.fiPresencePickV301=function(mid,type,id){
 };
 function fiPresenceStageV301(mid,row){
  const rows=window.fiPresenceDraftV301[mid]||(window.fiPresenceDraftV301[mid]=[]);
- if(rows.some(x=>x.key===row.key)){const x=rows.find(x=>x.key===row.key);x.checked=true}
- else rows.push(row);
+ const found=rows.find(x=>x.key===row.key||(row.person_id&&+x.person_id===+row.person_id)||(row.member_id&&+x.member_id===+row.member_id));if(found)found.checked=true;else rows.push(row);
  fiPresenceDraftRenderV301(mid);fiPresenceCountV301();
 }
 window.fiPresenceAddNewV301=function(mid){
@@ -70,7 +69,7 @@ window.fiPresenceAddNewV301=function(mid){
  const m=db.meetings.find(x=>+x.id===+mid);if(!m)return;
  const exists=(db.people||[]).some(p=>fiPresenceNameV301(p).toLocaleLowerCase('fr')===name.toLocaleLowerCase('fr'))||(db.members||[]).some(p=>fiPresenceNameV301(p).toLocaleLowerCase('fr')===name.toLocaleLowerCase('fr'));
  if(exists){fiPresenceSearchV301(mid);return}
- fiPresenceStageV301(mid,{key:'new:'+name.toLocaleLowerCase('fr'),new_name:name,visit_kind:'newcomer',name,label:'Nouveau · à créer',first_visit_church:true,first_visit_any_family:true,first_visit_this_family:true,checked:true});
+ fiPresenceStageV301(mid,{key:'new:'+name.toLocaleLowerCase('fr'),new_name:name,visit_kind:'newcomer',name,label:'Nouveau · 1re visite FI · 1re visite chez nous',first_visit_church:true,first_visit_any_family:true,first_visit_this_family:true,checked:true});
  input.value='';const box=document.getElementById('fiPresenceSuggestions');if(box)box.innerHTML='<small class="muted">Nouveau ajouté. Sa fiche sera créée à l’enregistrement.</small>';
 };
 window.fiAttendanceToggleV301=function(cb){const id=+cb.dataset.memberId,wrap=document.getElementById('fiChildrenFor'+id);if(wrap)wrap.hidden=!cb.checked;fiPresenceCountV301()};
