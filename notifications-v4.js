@@ -4,7 +4,6 @@ const NOTIF_MODULES={
  'Reporting':[['reporting.expected','Reporting attendu'],['reporting.reminder','Relance de Reporting reçue']],
  'Suivis':[['reporting.followup_required','Reporting avec nécessité de suivi'],['followup.changed','Suivi attribué, modifié ou clôturé']],
  'Programmes':[['program.changed','Programme ou événement modifié']],
- 'Prière':[['prayer.changed','Programme / Reporting de prière']],
  'Membres':[['member.changed','Mouvement ou changement important d’un membre']],
  'Administration':[['admin.access','Rôle, permission ou accès modifié']]
 };
