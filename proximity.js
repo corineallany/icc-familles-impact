@@ -1,5 +1,6 @@
 /* Recherche de proximité FI/FIJ + itinéraires multimodaux. Transit: MOTIS/Transitous (GTFS/GTFS-RT). */
 let proximityOrigin=null, proximityMap=null;
+let finderSuggestSeq=0, finderSuggestAbort=null, finderSuggestTimer=null, finderSuggestRows=[];
 const km=(a,b,c,d)=>{const R=6371,p=Math.PI/180,x=(c-a)*p,y=(d-b)*p,q=Math.sin(x/2)**2+Math.cos(a*p)*Math.cos(c*p)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(q))};
 const familyPos=f=>f?._mapPos||(f.latitude&&f.longitude?[+f.latitude,+f.longitude]:(SECTOR_COORDS[f.neighborhood]||null));
 async function geocodeFamilyAddress(f){if(familyPos(f)||!f?.address)return familyPos(f);try{const r=await fetch('https://data.geopf.fr/geocodage/search/?q='+encodeURIComponent(f.address)+'&limit=1&autocomplete=0');if(!r.ok)return null;const j=await r.json(),x=j.features?.[0];if(!x)return null;f._mapPos=[+x.geometry.coordinates[1],+x.geometry.coordinates[0]];return f._mapPos}catch(e){return null}}
@@ -22,19 +23,34 @@ async function geocodeFinder(){
 }
 function compactBanAddress(f){const p=f.properties||{},num=p.housenumber||'',street=p.street||p.name||'',city=p.city||p.municipality||'';return {main:[num,street].filter(Boolean).join(' ')||p.label||'',city:city||''}}
 async function fetchFinderSuggestions(q){
+ const query=String(q||'').trim();if(query.length<3)return;
  const seq=++finderSuggestSeq;if(finderSuggestAbort)finderSuggestAbort.abort();finderSuggestAbort=new AbortController();
  const box=document.getElementById('finderAddressSuggest');if(!box)return;
+ box.innerHTML='<span class="address-empty-v181">Recherche en Sarthe…</span>';box.classList.remove('hidden');
  try{
-  const u='https://data.geopf.fr/geocodage/search/?q='+encodeURIComponent(q)+'&limit=30&autocomplete=1&lat=48.0061&lon=0.1996',r=await fetch(u,{signal:finderSuggestAbort.signal});
-  if(!r.ok)throw Error('Recherche indisponible');const j=await r.json();if(seq!==finderSuggestSeq)return;
-  const rows=(j.features||[]).filter(f=>typeof smartAddressInSarthe==='function'?smartAddressInSarthe(f):String(f.properties?.postcode||'').startsWith('72'));
+  const u='https://data.geopf.fr/geocodage/search/?q='+encodeURIComponent(query)+'&limit=30&autocomplete=1&lat=48.0061&lon=0.1996&index=address';
+  const r=await fetch(u,{signal:finderSuggestAbort.signal});if(!r.ok)throw Error('Recherche indisponible');
+  const j=await r.json();if(seq!==finderSuggestSeq)return;
+  const features=Array.isArray(j.features)?j.features:[];
+  const rows=features.filter(f=>typeof smartAddressInSarthe==='function'?smartAddressInSarthe(f):/^72\\d{3}$/.test(String(f.properties?.postcode||'')));
   finderSuggestRows=rows.sort((a,b)=>(typeof smartAddressScore==='function'?smartAddressScore(a):0)-(typeof smartAddressScore==='function'?smartAddressScore(b):0)).slice(0,8).map(f=>({lat:+f.geometry.coordinates[1],lon:+f.geometry.coordinates[0],...compactBanAddress(f),postcode:String(f.properties?.postcode||'')}));
   if(finderSuggestRows.length)box.innerHTML=finderSuggestRows.map((x,i)=>'<button type="button" onclick="chooseFinderSuggestion('+i+')"><b>'+esc(x.main)+'</b><span class="address-city-v309"> · '+esc(x.city)+(x.postcode?' ('+esc(x.postcode)+')':'')+'</span></button>').join('');
-  else box.innerHTML='<span class="address-empty-v181">Aucune adresse proposée en Sarthe.</span>';
+  else box.innerHTML='<span class="address-empty-v181">Aucune adresse trouvée en Sarthe pour cette saisie.</span>';
   box.classList.remove('hidden');
- }catch(e){if(e.name!=='AbortError'&&seq===finderSuggestSeq&&q.length>=5){box.innerHTML='<span class="address-empty-v181">Recherche momentanément indisponible.</span>';box.classList.remove('hidden')}}
+ }catch(e){if(e.name!=='AbortError'&&seq===finderSuggestSeq){box.innerHTML='<span class="address-empty-v181">La recherche d’adresses est momentanément indisponible.</span>';box.classList.remove('hidden')}}
 }
-function setupFinderAutocomplete(){const input=document.getElementById('finderAddress'),box=document.getElementById('finderAddressSuggest');if(!input||!box||input.dataset.autocompleteReady)return;input.dataset.autocompleteReady='1';input.addEventListener('input',()=>{clearTimeout(finderSuggestTimer);const q=input.value.trim();if(q.length<3){finderSuggestRows=[];box.classList.add('hidden');return}finderSuggestTimer=setTimeout(()=>fetchFinderSuggestions(q),110)});input.addEventListener('focus',()=>{if(finderSuggestRows.length&&input.value.trim().length>=3)box.classList.remove('hidden')});document.addEventListener('click',e=>{if(!e.target.closest('.finder-address-wrap'))box.classList.add('hidden')})}
+function setupFinderAutocomplete(){
+ const input=document.getElementById('finderAddress'),box=document.getElementById('finderAddressSuggest');
+ if(!input||!box||input.dataset.autocompleteReady)return;
+ input.dataset.autocompleteReady='1';
+ input.addEventListener('input',()=>{
+  clearTimeout(finderSuggestTimer);const q=input.value.trim();
+  if(q.length<3){finderSuggestRows=[];finderSuggestSeq++;if(finderSuggestAbort)finderSuggestAbort.abort();box.classList.add('hidden');return}
+  finderSuggestTimer=setTimeout(()=>fetchFinderSuggestions(q),180);
+ });
+ input.addEventListener('focus',()=>{if(input.value.trim().length>=3&&finderSuggestRows.length)box.classList.remove('hidden')});
+ document.addEventListener('click',e=>{if(!e.target.closest('.finder-address-wrap'))box.classList.add('hidden')});
+}
 function chooseFinderSuggestion(i){const x=finderSuggestRows[i];if(!x)return;const label=[x.main,x.city].filter(Boolean).join(', ');finderAddress.value=label;proximityOrigin=[x.lat,x.lon];finderStatus.textContent=label;document.getElementById('finderAddressSuggest')?.classList.add('hidden');renderFinderResults()}
 async function useMemberAddress(){const m=(db.members||[]).find(x=>+x.id===+profile?.member?.id),input=document.getElementById('finderAddress');if(!m?.address)return alert('Aucune adresse renseignée sur votre fiche.');if(input)input.value=m.address;await geocodeFinder()}
 function renderFinderResults(){if(!proximityOrigin)return;const fs=finderFamilies().map(f=>{const p=familyPos(f);return {...f,_pos:p,_km:p?km(proximityOrigin[0],proximityOrigin[1],p[0],p[1]):999}}).sort((a,b)=>a._km-b._km);finderResults.innerHTML=fs.map(f=>`<div class="finder-result"><div><span class="pill ${f.family_type.toLowerCase()}">${f.family_type}</span> <b>${esc(f.name)}</b><div class="muted">${esc(f.neighborhood_detail||f.neighborhood||'Secteur à préciser')} · ${f._pos?(f._km.toFixed(1)+' km à vol d’oiseau'):'adresse à géolocaliser'}${f.status&&f.status!=='Active'?' · '+esc(f.status):''}</div></div><div class="row-actions"><button class="ghost" onclick="openFamily(${f.id})">Voir la FI</button>${f._pos?`<button class="primary" onclick="openRoutes(${f.id})">Comparer les trajets</button>`:''}</div></div>`).join('')||'<p class="muted">Aucune famille correspondante.</p>';drawFinderMap(fs)}
