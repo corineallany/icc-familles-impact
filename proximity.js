@@ -6,7 +6,7 @@ async function geocodeFamilyAddress(f){if(familyPos(f)||!f?.address)return famil
 async function ensureAllFamilyPositions(){const physical=db.families.filter(f=>!f.is_online&&!['Fermée','Fermée / Archivée','Fermée-Archivée'].includes(f.status));await Promise.all(physical.map(geocodeFamilyAddress));return physical}
 function finderType(){return document.querySelector('input[name="finderType"]:checked')?.value||'ALL'}
 function finderFamilies(){const t=finderType();return db.families.filter(f=>(t==='ALL'||f.family_type===t)&&!['Fermée','Fermée / Archivée'].includes(f.status));}
-async async function geocodeFinder(){
+async function geocodeFinder(){
  const input=document.getElementById('finderAddress'),status=document.getElementById('finderStatus');const q=(input?.value||'').trim();
  if(!q)return alert('Saisissez une adresse de départ.');
  if(status)status.textContent='Recherche de l’adresse en Sarthe…';
@@ -21,7 +21,7 @@ async async function geocodeFinder(){
  }catch(e){if(status)status.textContent='';alert(e.message)}
 }
 function compactBanAddress(f){const p=f.properties||{},num=p.housenumber||'',street=p.street||p.name||'',city=p.city||p.municipality||'';return {main:[num,street].filter(Boolean).join(' ')||p.label||'',city:city||''}}
-async async function fetchFinderSuggestions(q){
+async function fetchFinderSuggestions(q){
  const seq=++finderSuggestSeq;if(finderSuggestAbort)finderSuggestAbort.abort();finderSuggestAbort=new AbortController();
  const box=document.getElementById('finderAddressSuggest');if(!box)return;
  try{
@@ -46,7 +46,7 @@ function familyHostsV221(fid){const f=db.families.find(x=>+x.id===+fid);if(!f)re
 function openFamilyMapCard(id){const f=db.families.find(x=>+x.id===+id);if(!f)return;const count=new Set((db.assignments||[]).filter(x=>+x.family_id===+id&&!x.ends_at).map(x=>+x.member_id)).size,pilot=familyLeaderNames(id,'pilote'),copilot=familyLeaderNames(id,'copilote'),host=familyHostsV221(id);modal.innerHTML='<div class="modal-card map-family-card"><button class="close" onclick="closeModal()">×</button><span class="pill '+f.family_type.toLowerCase()+'">'+esc(f.family_type)+'</span><h2>'+esc(f.name)+'</h2><div class="detail-grid"><div><small>Adresse</small><b>'+esc(f.address||'Adresse non renseignée')+'</b></div><div><small>Pilote</small><b>'+esc(pilot||'Non renseigné')+'</b></div><div><small>Copilote'+(copilot.includes(',')?'s':'')+'</small><b>'+esc(copilot||'Non renseigné')+'</b></div><div><small>Hôte</small><b>'+esc(host||'Non renseigné')+'</b></div><div><small>Membres</small><b>'+count+'</b></div></div></div>';modal.classList.remove('hidden')}
 function finderPanel(){return `<div class="card finder"><div class="toolbar"><div><h2>📍 Trouver une FI / FIJ proche</h2><p class="muted">Comparez la proximité et les trajets selon la date et l’heure de la rencontre.</p></div><div class="finder-types"><label><input type="radio" name="finderType" value="ALL" checked onchange="renderFinderResults()"> Tout</label><label><input type="radio" name="finderType" value="FI" onchange="renderFinderResults()"> FI</label><label><input type="radio" name="finderType" value="FIJ" onchange="renderFinderResults()"> FIJ</label></div></div><div class="finder-search"><div class="finder-address-wrap"><input id="finderAddress" placeholder="Adresse de départ" autocomplete="off"><div id="finderAddressSuggest" class="address-suggest-v11 hidden"></div></div><input id="finderDate" type="date" value="${dateISO(new Date())}"><input id="finderTime" type="time" value="" aria-label="Heure de début de la FI"><button class="primary" onclick="geocodeFinder()">Rechercher</button></div><div class="row-actions"><button class="ghost" onclick="useMemberAddress()">Utiliser mon adresse enregistrée</button><span id="finderStatus" class="muted"></span></div><div id="finderMap" class="finder-map"></div><div id="finderResults"></div><p class="muted finder-credit">Transports publics : données ouvertes GTFS/GTFS-RT, calcul Transitous/MOTIS · Carte © OpenStreetMap.</p></div>`}
 mapPage=function(){setTimeout(async()=>{setupFinderAutocomplete();const el=document.getElementById('finderMap');if(!el)return;const all=await ensureAllFamilyPositions();if(proximityOrigin)renderFinderResults();else drawFinderMap(all.map(f=>({...f,_pos:familyPos(f)})))},50);return finderPanel()};
-async async function motisRoute(dest,modes,transit=true){
+async function motisRoute(dest,modes,transit=true){
  const date=document.getElementById('finderDate')?.value,time=document.getElementById('finderTime')?.value;
  if(!date||!time)throw Error('L’heure de début de cette FI doit être renseignée pour calculer les transports.');
  const dt=new Date(date+'T'+time+':00').toISOString();
