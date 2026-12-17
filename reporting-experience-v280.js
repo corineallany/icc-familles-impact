@@ -114,7 +114,7 @@
   };
   const previousOpen=window.openReporting;
   if(typeof previousOpen==='function'){
-    window.openReporting=async function(id){
+    window.openReporting=async function(id,target=null){
       const m=(db.meetings||[]).find(x=>+x.id===+id);
       if(!m)return;
       if(!canEditFamily(m.family_id))return alert('Vous pouvez uniquement renseigner le reporting de votre FI. La Direction peut intervenir pour toutes les FI.');
@@ -124,7 +124,7 @@
         return other && +other.family_id===+m.family_id && other.scheduled_date===m.scheduled_date;
       });
       if(duplicate)return alert('Un reporting existe déjà pour cette FI à cette date. Ouvrez la fiche existante pour la consulter ou la modifier.');
-      return previousOpen(+id);
+      return previousOpen(+id,target);
     };
   }
   window.canRemindReportingV223=function(){return isDir()};
