@@ -94,3 +94,19 @@ html.fi-booting #workspace:not(.hidden){visibility:hidden!important;opacity:0!im
 .modal .report-start-modal #reportInlineFormV280,.modal .report-start-modal .fi-report-new{display:block!important;position:static!important;width:100%!important;max-width:100%!important;max-height:none!important;height:auto!important;min-height:0!important;overflow:visible!important;contain:none!important}
 .modal .report-start-modal .fi-form-section,.modal .report-start-modal .fi-form-actions{overflow:visible!important;position:static!important}
 @media(max-width:640px){.modal:has(.report-start-modal){padding:env(safe-area-inset-top,8px) 0 env(safe-area-inset-bottom,8px)!important}.modal .report-start-modal{width:calc(100vw - 16px)!important;margin:4px auto 18px!important;padding:16px 13px!important;border-radius:14px!important}.modal .report-start-modal .fi-form-grid{grid-template-columns:minmax(0,1fr)!important}.modal .report-start-modal .fi-form-actions{display:flex!important;flex-direction:column!important;align-items:stretch!important}}
+
+/* v309 — contraste renforcé sur la vision de l'accueil et libellés d'adresse compacts */
+.vision-steps article{background:#263449;border-color:#64748b;backdrop-filter:none}
+.vision-steps article>span{color:#f1f5f9}
+.vision-steps h3{color:#fff}
+.vision-steps p{color:#f1f5f9}
+.vision-icon{background:#f8fafc;color:#0f172a}
+.vision-flow{color:#f8fafc}
+.vision-flow span{border-color:#64748b;color:#fff}
+.address-suggest-v11 button{display:flex;flex-direction:row;align-items:baseline;justify-content:flex-start;gap:6px;flex-wrap:wrap;text-align:left}
+.address-suggest-v11 button .address-city-v309{display:inline;color:#334155;font-size:12px;font-weight:700;white-space:nowrap}
+.report-start-modal.v290-start{max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
+.report-start-modal.v290-start .form-stack{min-width:0}
+.report-start-modal.v290-start #reportInlineFormV280{min-width:0;overflow:visible}
+.report-start-modal.v290-start .fi-report-new{max-width:none;width:100%;min-width:0}
+@media(max-width:640px){.vision-fi{padding:22px 16px}.vision-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.vision-steps article{padding:13px;min-height:0}.vision-steps p{font-size:13px}.report-start-modal.v290-start{width:calc(100vw - 16px);max-width:calc(100vw - 16px);padding:16px}}
