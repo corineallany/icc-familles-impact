@@ -76,7 +76,7 @@ function familyStartTimeForFinder(fid,date){
 async function openRoutes(id){
  const f=(db.families||[]).find(x=>+x.id===+id),dest=familyPos(f);if(!proximityOrigin||!dest)return;
  const date=document.getElementById('finderDate')?.value||'',time=familyStartTimeForFinder(id,date),timeInput=document.getElementById('finderTime');
- if(time&&timeInput)timeInput.value=time;
+ if(timeInput)timeInput.value=time||'';
  if(!timeInput?.value)return alert('L’heure de début de cette FI n’est pas renseignée dans son modèle. Renseignez-la dans Rencontres & horaires avant de calculer les itinéraires.');
  modal.innerHTML='<div class="modal-card wide"><button class="close" onclick="closeModal()">×</button><h2>Itinéraires — '+esc(f.name)+'</h2><p class="muted">Arrivée souhaitée le '+esc(date)+' à '+esc(timeInput.value)+', selon l’heure de début enregistrée pour cette FI.</p><div class="route-tabs"><button class="ghost" onclick="loadRouteMode('+id+',\'TRANSIT\')">🚌🚋 SETRAM</button><button class="ghost" onclick="loadRouteMode('+id+',\'WALK\')">🚶 À pied</button><button class="ghost" onclick="loadRouteMode('+id+',\'BIKE\')">🚲 Vélo</button><button class="ghost" onclick="loadRouteMode('+id+',\'CAR\')">🚗 Voiture</button></div><div id="routeDetail"><p>Calcul de l’itinéraire…</p></div></div>';
  modal.classList.remove('hidden');loadRouteMode(id,'TRANSIT');
