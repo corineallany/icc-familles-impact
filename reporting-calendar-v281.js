@@ -20,10 +20,22 @@
    const all=dateRows(),now=new Date(),days=periods[period]||31,cut=new Date(now);if(days<99999)cut.setDate(cut.getDate()-days+1);
    return all.filter(g=>period==='all'||new Date(g.date+'T12:00:00')>=new Date(cut.getFullYear(),cut.getMonth(),cut.getDate()));
  }
+ function fiReportingPresenceSummaryV307(mid){
+ const members=(db.attendance||[]).filter(a=>+a.meeting_id===+mid&&a.present).length;
+ const children=(db.childAttendance||[]).filter(a=>+a.meeting_id===+mid&&a.present).length;
+ const visits=(db.visitLog||[]).filter(v=>+v.meeting_id===+mid);
+ const visitors=visits.filter(v=>v.visit_kind==='visitor').length,newcomers=visits.filter(v=>v.visit_kind==='newcomer').length;
+ const total=members+children+visitors+newcomers;
+ const parts=[total+' présent'+(total>1?'s':'')];
+ if(children)parts.push(children+' enfant'+(children>1?'s':''));
+ if(visitors)parts.push(visitors+' visiteur'+(visitors>1?'s':''));
+ if(newcomers)parts.push(newcomers+' nouveau'+(newcomers>1?'x':''));
+ return parts.join(' · ');
+}
  function openDate(date){
    expandedDate=date;const g=filteredGroups().find(x=>x.date===date);if(!g)return;
    const done=g.items.filter(x=>x.report),pending=g.items.filter(x=>!x.report);
-   const item=x=>'<div class="v281-firow"><div><strong>'+h(familyName(x.fid))+'</strong><span>'+(x.report?'Reporting effectué':'En attente de reporting')+'</span></div><div class="v281-actions">'+(x.report?'<button class="ghost" onclick="openReportingReadV207('+x.meeting.id+')">Consulter</button>':(dir()?'<button class="ghost" onclick="window.v281Remind('+x.fid+',\''+date+'\')">Relancer</button>':'<span class="muted">À renseigner</span>'))+'</div></div>';
+   const item=x=>'<div class="v281-firow"><div><strong>'+h(familyName(x.fid))+'</strong><span>'+(x.report?'Reporting effectué':'En attente de reporting')+'</span>'+(x.report&&x.meeting?.id?'<small class="v281-presence-summary">'+h(fiReportingPresenceSummaryV307(x.meeting.id))+'</small>':'')+'</div><div class="v281-actions">'+(x.report?'<button class="ghost" onclick="openReportingReadV207('+x.meeting.id+')">Consulter</button>':(dir()?'<button class="ghost" onclick="window.v281Remind('+x.fid+',\''+date+'\')">Relancer</button>':'<span class="muted">À renseigner</span>'))+'</div></div>';
    modal.innerHTML='<div class="modal-card wide v281-modal"><button class="close" onclick="closeModal()">×</button><p class="eyebrow">REPORTING · RENCONTRE</p><h2>'+h(dateLabel(date))+'</h2><p class="muted">'+done.length+' effectué(s) · '+pending.length+' en attente</p><section><h3>Reportings effectués</h3>'+(done.map(item).join('')||'<p class="muted">Aucun reporting enregistré.</p>')+'</section><section><h3>En attente</h3>'+(pending.map(item).join('')||'<p class="muted">Toutes les FI ont renseigné leur reporting.</p>')+'</section></div>';
    modal.classList.remove('hidden');
  }
