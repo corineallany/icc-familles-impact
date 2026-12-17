@@ -68,41 +68,6 @@
    return prevContinue();
  };
 
- // Inline, compact attendance checkboxes in the report itself.
- const previousOpen=window.openReporting;
- window.openReporting=async function(id,target=null){
-   const m=(db.meetings||[]).find(x=>+x.id===+id);
-   if(m?.family_id&&familyPaused(m.family_id,m.scheduled_date))return alert('Aucun reporting ne peut être renseigné pendant une période de pause.');
-   await previousOpen(id,target);
-   const sheet=(target||modal).querySelector('.reporting-sheet');if(!m||!sheet||!m.family_id)return;
-   const old=sheet.querySelector('.report-section-head')?.closest('.report-section');
-   if(old)old.remove();
-   const rows=(db.assignments||[]).filter(a=>+a.family_id===+m.family_id&&!a.ends_at).map(a=>(db.members||[]).find(x=>+x.id===+a.member_id)).filter(x=>x&&x.active!==false);
-   const unique=[...new Map(rows.map(x=>[+x.id,x])).values()].sort((a,b)=>memberName(a.id).localeCompare(memberName(b.id),'fr'));
-   const attendance=new Map((db.attendance||[]).filter(a=>+a.meeting_id===+id).map(a=>[+a.member_id,a]));
-   const section=document.createElement('section');section.className='report-section v284-attendance';section.innerHTML='<div class="v284-att-head"><div><p class="eyebrow">PRÉSENCES</p><h3>Qui était présent ?</h3><p class="muted">Cochez directement les personnes présentes.</p></div><span class="pill" id="v284PresentCount">0 présent</span></div><div class="v284-member-grid">'+unique.map(x=>{const a=attendance.get(+x.id);return '<label class="v284-member"><input type="checkbox" class="v284-att-check" data-member-id="'+x.id+'" '+(a?.present?'checked':'')+'><span>'+h(memberName(x.id))+'</span></label>'}).join('')+'</div>';
-   const context=sheet.querySelector('.report-section');if(context)context.after(section);else sheet.appendChild(section);
-   const update=()=>{const n=section.querySelectorAll('.v284-att-check:checked').length;section.querySelector('#v284PresentCount').textContent=n+' présent'+(n>1?'s':'')};
-   section.addEventListener('change',update);update();
- };
- const oldSave=window.saveReporting;
- window.saveReporting=async function(id){
-   const m=(db.meetings||[]).find(x=>+x.id===+id),checks=[...document.querySelectorAll('.v284-att-check')];
-   const captured=checks.map(x=>({member_id:+x.dataset.memberId,present:x.checked}));
-   await oldSave(id);
-   if(!m||!captured.length)return;
-   try{
-     for(const row of captured){
-       const existing=await sb.from('attendance').select('id').eq('meeting_id',id).eq('member_id',row.member_id).maybeSingle();
-       if(existing.error)throw existing.error;
-       const payload={meeting_id:id,family_id:m.family_id,member_id:row.member_id,present:row.present,arrival_time:null,arrival_unknown:false,marked_by:session?.user?.id||null,marked_at:new Date().toISOString(),entry_mode:'manual',is_late:false};
-       const q=existing.data?await sb.from('attendance').update(payload).eq('id',existing.data.id):await sb.from('attendance').insert(payload);
-       if(q.error)throw q.error;
-     }
-     await loadData();render();
-   }catch(e){console.error('[FI v284] attendance save',e);alert('Le reporting a été enregistré, mais les présences n’ont pas pu être sauvegardées : '+(e.message||'erreur'))}
- };
-
  // One-off / other meeting creation, one meeting row per selected FI for reporting.
  window.openExtraMeetingCreate=function(){
    if(!dir())return alert('Cette action est réservée à la Direction.');
