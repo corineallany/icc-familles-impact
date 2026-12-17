@@ -1,0 +1,31 @@
+/* FI Reporting form correction v291 */
+(function(){
+ const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const tm=v=>v?new Date(v).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
+ const prevOpen=window.openReporting;
+ window.openReporting=async function(id,target=null){
+  await prevOpen(id,target);
+  const m=(db.meetings||[]).find(x=>+x.id===+id),sheet=(target||modal).querySelector('.reporting-sheet');if(!m||!sheet)return;
+  [...sheet.querySelectorAll('.report-section')].forEach(s=>{const t=(s.innerText||s.textContent||'').replace(/\s+/g,' ').toLowerCase();if(/la rencontre a-t-elle eu lieu|répartition du temps|formation à la prière|prière de début et prière de fin|gérer les présences/.test(t))s.remove()});
+  sheet.querySelectorAll('#repHeldYes,#repHeldNo,#repNotHeldReason,#repBreakdownEnabled,#repActualStart,#repActualEnd,#repSlots,#repDuration,.report-real-times,.report-slot,.report-duration,.v284-attendance').forEach(x=>x.remove());
+  const ctx=sheet.querySelector('.report-section');
+  if(ctx){ctx.classList.add('v291-context');ctx.innerHTML='<div class="v291-context-grid"><label>Thème<input id="v291Theme" value="'+h(m.theme||'')+'" placeholder="Thème de la rencontre"></label><label>Complément / précisions<input id="v291Details" value="'+h(m.theme_description||'')+'" placeholder="Complément au thème (facultatif)"></label><div class="v291-time-grid"><label>Heure de début<input id="v291Start" type="time" value="'+h(tm(m.planned_start))+'"></label><label>Heure de fin<input id="v291End" type="time" value="'+h(tm(m.planned_end))+'"></label></div><p class="v291-hint">Vous pouvez ajuster le thème ou les horaires ici si nécessaire.</p></div>'}
+  const people=(db.assignments||[]).filter(a=>+a.family_id===+m.family_id&&!a.ends_at).map(a=>(db.members||[]).find(x=>+x.id===+a.member_id)).filter(x=>x&&x.active!==false);
+  const members=[...new Map(people.map(x=>[+x.id,x])).values()].sort((a,b)=>memberName(a.id).localeCompare(memberName(b.id),'fr'));
+  const att=new Map((db.attendance||[]).filter(a=>+a.meeting_id===+id).map(a=>[+a.member_id,a]));
+  const sec=document.createElement('section');sec.className='report-section v291-attendance';sec.innerHTML='<div class="v291-head"><b>Présences</b><span id="v291Count" class="muted"></span></div><div class="v291-grid">'+members.map(x=>'<label class="v291-person"><input type="checkbox" class="v291-check" data-member-id="'+x.id+'" '+(att.get(+x.id)?.present?'checked':'')+'><span>'+h(memberName(x.id))+'</span></label>').join('')+'</div>';
+  (ctx||sheet.querySelector('.report-hero'))?.after(sec);
+  const upd=()=>{const n=sec.querySelectorAll('.v291-check:checked').length;sec.querySelector('#v291Count').textContent=n+' présent'+(n>1?'s':'')};sec.addEventListener('change',upd);upd();
+  const css=document.createElement('style');css.textContent='.reporting-sheet{max-width:900px}.reporting-sheet .report-section{border:0;border-radius:0;padding:7px 0;margin:7px 0;background:transparent;border-bottom:1px solid #edf0f4}.reporting-sheet .report-section h3{margin:2px 0 7px;font-size:1.04rem}.reporting-sheet .report-section .eyebrow{margin:0 0 3px;font-size:10px}.reporting-sheet .report-section label{margin:6px 0}.reporting-sheet .report-section textarea{margin-top:3px;min-height:62px}.reporting-sheet .report-section input:not([type=checkbox]),.reporting-sheet .report-section select{min-height:36px;padding:7px 10px}.v291-context-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px 14px}.v291-context-grid label{display:block}.v291-time-grid{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:7px 14px}.v291-hint{grid-column:1/-1;margin:0;color:#778196;font-size:12px}.v291-head{display:flex;justify-content:space-between;margin-bottom:5px}.v291-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px}.v291-person{display:flex!important;align-items:center;gap:6px;margin:0!important;padding:3px 0;font-weight:500!important;min-width:0}.v291-person input{width:15px;height:15px;flex:0 0 15px}.v291-person span{font-size:13px;overflow-wrap:anywhere}.reporting-sheet .report-savebar{margin-top:10px;padding:9px 0 3px}.reporting-sheet .report-savebar .muted{font-size:12px}@media(max-width:620px){.v291-context-grid{grid-template-columns:1fr}.v291-time-grid{grid-column:auto}.v291-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}';sheet.appendChild(css);
+ };
+ const prevSave=window.saveReporting;
+ window.saveReporting=async function(id){
+  const theme=document.getElementById('v291Theme')?.value.trim()||null,details=document.getElementById('v291Details')?.value.trim()||null,start=document.getElementById('v291Start')?.value||'',end=document.getElementById('v291End')?.value||'',checks=[...document.querySelectorAll('.v291-check')].map(x=>({member_id:+x.dataset.memberId,present:x.checked})),m=(db.meetings||[]).find(x=>+x.id===+id);
+  if(start&&end&&end<start){alert('L’heure de fin doit être après l’heure de début.');return}
+  await prevSave(id);
+  if(m){const stamp=t=>t?new Date(m.scheduled_date+'T'+t+':00').toISOString():null,q=await sb.from('meetings').update({theme,theme_description:details,planned_start:stamp(start),planned_end:stamp(end)}).eq('id',id);if(q.error){alert('Reporting enregistré, mais thème / horaire non mis à jour : '+q.error.message);return}}
+  try{for(const x of checks){const e=await sb.from('attendance').select('id').eq('meeting_id',id).eq('member_id',x.member_id).maybeSingle();if(e.error)throw e.error;const p={meeting_id:id,family_id:m.family_id,member_id:x.member_id,present:x.present,arrival_time:null,arrival_unknown:false,marked_by:session?.user?.id||null,marked_at:new Date().toISOString(),entry_mode:'manual',is_late:false},q=e.data?await sb.from('attendance').update(p).eq('id',e.data.id):await sb.from('attendance').insert(p);if(q.error)throw q.error}}catch(e){alert('Reporting enregistré, mais présences non sauvegardées : '+e.message)}
+  await loadData();render();
+ };
+ console.log('[FI] Reporting form correction v291 loaded');
+})();
