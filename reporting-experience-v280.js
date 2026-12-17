@@ -73,20 +73,29 @@
     const familyField=isDir()
       ? '<label>FI / FIJ<select id="reportStartFamilyV280" onchange="updateReportingStartFamilyV280()">'+allowed.map(f=>'<option value="'+f.id+'" '+(+f.id===+chosen.id?'selected':'')+'>'+escHtml(f.name)+'</option>').join('')+'</select></label>'
       : '<div class="report-family-lock"><span class="muted">FI concernée</span><strong>'+escHtml(chosen.name)+'</strong><input type="hidden" id="reportStartFamilyV280" value="'+chosen.id+'"></div>';
-    modal.innerHTML='<div class="modal-card report-start-modal v285-start"><button class="close" onclick="closeModal()">×</button><div class="report-hero"><div><p class="eyebrow">ESPACE REPORTING</p><h2>Faire mon reporting</h2><p class="muted">Choisissez la FI et la date de la rencontre.</p></div></div><div class="form-stack">'+familyField+'<label class="report-start-date-field">Date de la rencontre<input id="reportStartDateV280" type="date" value="'+escHtml(prefillDate)+'" onfocus="this.dataset.previousValue=this.value" onchange="this.dataset.selectedByUser=\'1\';document.getElementById(\'reportStartInfoV280\').textContent=\'Date sélectionnée. Appuyez sur Afficher le formulaire.\'"></label><button type="button" class="primary" id="reportStartContinueV280" onclick="startReportingV280()">Afficher le formulaire</button><p class="muted" id="reportStartInfoV280">Sélectionnez une date, puis appuyez sur « Afficher le formulaire ».</p><div id="reportInlineFormV280"></div></div></div>';
+    modal.innerHTML='<div class="modal-card report-start-modal v290-start"><button class="close" onclick="closeModal()">×</button><div class="report-hero"><div><p class="eyebrow">ESPACE REPORTING</p><h2>Faire mon reporting</h2><p class="muted">Choisissez la date de la rencontre. Le formulaire se déploiera juste en dessous.</p></div></div><div class="form-stack">'+familyField+'<label class="report-start-date-field">Date de la rencontre<input id="reportStartDateV280" type="date" value="'+escHtml(prefillDate)+'" onchange="startReportingV280()"></label><p class="muted" id="reportStartInfoV280">Le formulaire apparaîtra ici dès que la date sera choisie.</p><div id="reportInlineFormV280"></div></div></div>';
     modal.classList.remove('hidden');
-    if(prefillDate){const dateEl=document.getElementById('reportStartDateV280');if(dateEl)dateEl.dataset.selectedByUser='1';const info=document.getElementById('reportStartInfoV280');if(info)info.textContent='Date proposée. Vérifiez-la puis appuyez sur « Afficher le formulaire ». ';}
+    if(prefillDate)setTimeout(()=>window.startReportingV280(),0);
   };
-  let reportingInlineLoadingV285=false;
+  window.updateReportingStartFamilyV280=function(){
+    const dateEl=document.getElementById('reportStartDateV280'),container=document.getElementById('reportInlineFormV280'),info=document.getElementById('reportStartInfoV280');
+    if(dateEl)dateEl.value='';
+    if(container)container.innerHTML='';
+    reportingInlineKeyV290='';
+    if(info)info.textContent='Choisissez la date de la rencontre. Le formulaire apparaîtra ici.';
+  };
+  let reportingInlineLoadingV285=false,reportingInlineKeyV290='';
   window.startReportingV280=async function(){
     if(reportingInlineLoadingV285)return;
     const fid=+(document.getElementById('reportStartFamilyV280')?.value||0),date=document.getElementById('reportStartDateV280')?.value,container=document.getElementById('reportInlineFormV280'),info=document.getElementById('reportStartInfoV280');
-    if(!date){if(container)container.innerHTML='';if(info)info.textContent='Sélectionnez une date, puis appuyez sur « Afficher le formulaire ». ';return}
+    if(!date){if(container)container.innerHTML='';reportingInlineKeyV290='';if(info)info.textContent='Choisissez la date de la rencontre. Le formulaire apparaîtra ici.';return}
     if(!fid || !canEditFamily(fid)){if(info)info.textContent='Vous ne pouvez pas créer de reporting pour cette FI/FIJ.';return}
+    const key=fid+':'+date;
+    if(reportingInlineKeyV290===key&&container?.querySelector('.fi-report-new'))return;
     const candidate=eligibleReportingDates(fid).find(x=>x.date===date);
-    if(!candidate){if(container)container.innerHTML='';if(info)info.textContent='Cette date ne correspond pas à une rencontre passée ou du jour sans reporting, ou se trouve dans une période de pause. Choisissez une date de rencontre éligible.';return}
+    if(!candidate){if(container)container.innerHTML='';reportingInlineKeyV290='';if(info)info.textContent='Cette date ne correspond pas à une rencontre passée ou du jour sans reporting, ou se trouve dans une période de pause. Choisissez une date de rencontre éligible.';return}
     if(container)container.innerHTML='<div class="v285-loading">Préparation du formulaire…</div>';
-    if(info)info.textContent='Chargement des informations de la rencontre…';
+    if(info)info.textContent='Chargement du formulaire…';
     reportingInlineLoadingV285=true;
     try{
       let meeting=candidate.meeting;
@@ -99,11 +108,19 @@
       if(!meeting)meeting=meetingFor(fid,date);
       if(!meeting)throw new Error('Rencontre introuvable pour cette date.');
       if(hasReportForDate(fid,date))throw new Error('Un reporting existe déjà pour cette FI à cette date.');
-      if(info)info.textContent='Rencontre chargée : '+(meeting.title||'Rencontre')+' · '+familyLabel(fid);
       if(typeof window.openReporting!=='function')throw new Error('Le formulaire de reporting est indisponible.');
       await window.openReporting(+meeting.id,container);
-    }catch(err){console.error('[FI reporting] inline selected date',err);if(container)container.innerHTML='<p class="v285-error">'+(typeof escHtml==='function'?escHtml(err.message):'Impossible de charger le formulaire.')+'</p>'}
-    finally{reportingInlineLoadingV285=false}
+      reportingInlineKeyV290=key;
+      if(info)info.textContent='';
+    }catch(err){
+      reportingInlineKeyV290='';
+      console.error('[FI reporting] inline selected date',err);
+      if(container)container.innerHTML='<p class="v285-error">'+(typeof escHtml==='function'?escHtml(err.message):'Impossible de charger le formulaire.')+'</p>';
+    }finally{
+      reportingInlineLoadingV285=false;
+      const currentDate=document.getElementById('reportStartDateV280')?.value;
+      if(currentDate&&currentDate!==date)window.startReportingV280();
+    }
   };
 
   const previousPermission=window.permissionAllowsV207;
