@@ -16,7 +16,7 @@
  function reportGroups(){
    const map=new Map(),now=today();
    const add=(date,fid,title,meeting,occ)=>{
-     if(!date||date>now||!fid||familyPaused(fid,date))return;
+     if(!date||date>now||!fid)return;
      if(!map.has(date))map.set(date,{date,items:[]});
      const items=map.get(date).items;
      if(items.some(x=>+x.fid===+fid))return;
@@ -60,13 +60,8 @@
  };
  window.v284OpenDate=openReportDate;
  window.v284Month=v=>{if(/^\d{4}-\d{2}$/.test(v)){reportMonth=v;render()}};
- // Date chosen manually; a pause date is never eligible for reporting.
- const prevContinue=window.v281Continue;
- window.v281Continue=async function(){
-   const fid=+document.getElementById('v281Family')?.value,date=document.getElementById('v281Date')?.value;
-   if(fid&&date&&familyPaused(fid,date))return alert('Aucun reporting ne peut être renseigné pendant une période de pause.');
-   return prevContinue();
- };
+ // Use the inline date-to-form experience as the single reporting entry point.
+ window.v281Start=function(){return window.openReportingStartV280()};
 
  // One-off / other meeting creation, one meeting row per selected FI for reporting.
  window.openExtraMeetingCreate=function(){
