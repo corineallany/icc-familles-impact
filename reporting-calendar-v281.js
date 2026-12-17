@@ -2,13 +2,14 @@
 (function(){
  const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const dir=()=>typeof isDirection==='function'&&isDirection();
+ const familyPaused=(fid,date)=>{const f=(db.families||[]).find(x=>+x.id===+fid);return !!f&&(db.pauses||[]).some(p=>p.active!==false&&p.starts_on<=date&&p.ends_on>=date&&(p.scope==='BOTH'||p.scope===f.family_type));};
  const rolesMine=()=>[...new Set((roles||[]).filter(r=>r.active!==false&&r.family_id).map(r=>+r.family_id))];
  const dateLabel=d=>new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  const periods={week:7,month:31,quarter:92,semester:184,year:366,all:99999};
  let period='month', expandedDate='';
  function dateRows(){
    const map=new Map(), today=dateISO(new Date());
-   const add=(date,fid,title,meeting,occ)=>{if(!date||date>today||!fid)return;const k=date;if(!map.has(k))map.set(k,{date:k,items:[]});const a=map.get(k).items;if(!a.some(x=>+x.fid===+fid)){const m=meeting||null;const report=m&&(db.reports||[]).find(r=>+r.meeting_id===+m.id);a.push({fid:+fid,title:title||m?.title||'Rencontre',meeting:m,occ:occ||null,report:report||null});}};
+   const add=(date,fid,title,meeting,occ)=>{if(!date||date>today||!fid||familyPaused(fid,date))return;const k=date;if(!map.has(k))map.set(k,{date:k,items:[]});const a=map.get(k).items;if(!a.some(x=>+x.fid===+fid)){const m=meeting||null;const report=m&&(db.reports||[]).find(r=>+r.meeting_id===+m.id);a.push({fid:+fid,title:title||m?.title||'Rencontre',meeting:m,occ:occ||null,report:report||null});}};
    (db.meetings||[]).filter(m=>m.reporting_required!==false&&m.status!=='cancelled').forEach(m=>add(m.scheduled_date,m.family_id,m.title,m,null));
    if(typeof virtualOccurrences==='function'){
      const start=new Date();start.setDate(start.getDate()-730);start.setHours(0,0,0,0);const end=new Date();end.setHours(23,59,59,999);
