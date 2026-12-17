@@ -85,6 +85,19 @@
    await loadData();render();
  };
 
+
+ const previousReadV282=window.openReportingReadV207;
+ window.openReportingReadV207=async function(id){
+   const result=await previousReadV282(id);
+   const sheet=modal.querySelector('.reporting-sheet');if(!sheet)return result;
+   sheet.querySelectorAll('.report-section').forEach(section=>{
+     const t=(section.innerText||section.textContent||'').replace(/\\s+/g,' ').toLowerCase();
+     if(t.includes('tenue de la rencontre')||t.includes('déroulé')||t.includes('répartition du temps')||t.includes('début réel')||t.includes('fin réelle'))section.remove();
+   });
+   sheet.querySelectorAll('button').forEach(button=>{if(/gérer les présences/i.test(button.textContent||''))button.remove()});
+   return result;
+ };
+
  window.reportingPrayerSummaryV207=function(meetingId,segs=[]){
    if(!Array.isArray(segs)||!segs.length)return '<div class="report-section"><p class="eyebrow">PRIÈRE</p><h3>Conducteurs de prière</h3><p class="muted">Aucune donnée de prière enregistrée pour cette rencontre.</p></div>';
    const group=(kind,label)=>{const rows=segs.filter(x=>x.segment_kind===kind);if(!rows.length)return '';const names=[...new Set(rows.filter(x=>x.member_id).map(x=>memberName(x.member_id)))];return '<div class="family-row"><div><b>'+label+'</b><div class="muted">'+(names.length?names.map(h).join(', '):'Personne non précisée')+'</div></div></div>'};
