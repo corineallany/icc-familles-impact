@@ -78,11 +78,33 @@
     return {available:true,message:now<(end||start)?'La saisie des présences est ouverte.':'La saisie des présences reste consultable.'};
   };
 
+  function scheduleBadge(item,kind){
+    const status=String(item.status||'').toLowerCase();
+    if(['cancelled','annulée','annulee'].includes(status))return 'Annulée';
+    if(['postponed','reportée','reportee'].includes(status))return 'Reportée';
+    if(['completed','terminée','terminee'].includes(status))return 'Terminée';
+    const today=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
+    let lastDate=item.scheduled_date||'';
+    let lastTime=item.planned_end||item.planned_start||null;
+    if(kind==='program'){
+      const ds=(db.programDays||[]).filter(x=>+x.program_id===+item.id);
+      if(ds.length){const last=ds.reduce((a,b)=>String(a.program_date)>String(b.program_date)?a:b);lastDate=last.program_date;lastTime=last.ends_at||last.starts_at||null}
+      else lastDate=item.end_date||item.scheduled_date||'';
+    }
+    if(!lastDate)return item.status||'Prévue';
+    if(lastDate<today)return kind==='program'?'Terminé':'Passée';
+    if(lastDate>today)return kind==='program'?'À venir':'À venir';
+    let end=lastTime;
+    if(end&&String(end).includes('T')){if(new Date(end).getTime()<=Date.now())return kind==='program'?'Terminé':'Passée';return 'En cours'}
+    if(end){const t=String(end).slice(0,5).split(':').map(Number);const d=new Date();d.setHours(t[0]||0,t[1]||0,0,0);if(d.getTime()<=Date.now())return kind==='program'?'Terminé':'Passée';return 'En cours'}
+    return kind==='program'?'Aujourd’hui':'Aujourd’hui';
+  }
+
   function fullMeeting(id){
     const m=db.meetings.find(x=>+x.id===+id);if(!m)return;
     const fam=meetingFamilies(m), state=attendanceStateV231('meeting',m),change=(db.changes||[]).filter(c=>+c.template_version_id===+(m.template_version_id||0)&&c.old_date===(m.original_scheduled_date||m.scheduled_date)&&c.action==='modified').sort((a,b)=>String(b.changed_at||'').localeCompare(String(a.changed_at||'')))[0],view={...m,theme:m.theme||change?.new_theme||null,theme_description:m.theme_description||change?.new_theme_description||null};
     modal.innerHTML='<div class="modal-card wide reporting-sheet"><button class="close" onclick="closeModal()">×</button>'+
-      '<div class="report-hero"><div><p class="eyebrow">FICHE RENCONTRE</p><h2>'+esc2(m.title)+'</h2><p class="muted">'+esc2(m.meeting_kind||'Rencontre')+'</p></div><span class="pill">'+esc2(({scheduled:'Prévue',completed:'Terminée',cancelled:'Annulée',postponed:'Reportée'})[m.status]||m.status||'Prévue')+'</span></div>'+
+      '<div class="report-hero"><div><p class="eyebrow">FICHE RENCONTRE</p><h2>'+esc2(m.title)+'</h2><p class="muted">'+esc2(m.meeting_kind||'Rencontre')+'</p></div><span class="pill">'+esc2(scheduleBadge(m,'meeting'))+'</span></div>'+
       '<div class="grid"><div class="card"><b>Date</b><p>'+fmtDate(m.scheduled_date)+'</p></div><div class="card"><b>Horaire</b><p>'+fmtTime(m.planned_start)+' → '+fmtTime(m.planned_end)+'</p></div></div>'+
       '<div class="report-section"><p class="eyebrow">THÈME</p><h3>'+esc2(view.theme||'Thème non renseigné')+'</h3>'+(view.theme_description?'<p>'+esc2(view.theme_description)+'</p>':'<p class="muted">Aucune précision renseignée.</p>')+'</div>'+
       '<div class="grid">'+locationBlock(m)+onlineBlock(m)+'</div>'+
@@ -101,7 +123,7 @@
       ? days.map(d=>'<div class="family-row"><b>'+fmtDate(d.program_date)+'</b><span>'+esc2(String(d.starts_at||'').slice(0,5)||'Horaire à préciser')+(d.ends_at?' → '+esc2(String(d.ends_at).slice(0,5)):'')+'</span></div>').join('')
       : '<p>'+fmtDate(p.scheduled_date)+(p.end_date&&p.end_date!==p.scheduled_date?' → '+fmtDate(p.end_date):'')+'</p>';
     modal.innerHTML='<div class="modal-card wide reporting-sheet"><button class="close" onclick="closeModal()">×</button>'+
-      '<div class="report-hero"><div><p class="eyebrow">FICHE PROGRAMME</p><h2>'+esc2(p.title)+'</h2><p class="muted">'+esc2(p.kind||'Programme')+(p.audience?' · '+esc2(p.audience):'')+'</p></div><span class="pill">'+esc2(p.status||'Prévu')+'</span></div>'+
+      '<div class="report-hero"><div><p class="eyebrow">FICHE PROGRAMME</p><h2>'+esc2(p.title)+'</h2><p class="muted">'+esc2(p.kind||'Programme')+(p.audience?' · '+esc2(p.audience):'')+'</p></div><span class="pill">'+esc2(scheduleBadge(p,'program'))+'</span></div>'+
       '<div class="report-section"><p class="eyebrow">THÈME</p><h3>'+esc2(p.theme||p.title||'Thème non renseigné')+'</h3>'+(p.theme_description?'<p>'+esc2(p.theme_description)+'</p>':p.notes?'<p>'+esc2(p.notes)+'</p>':'<p class="muted">Aucune précision renseignée.</p>')+'</div>'+
       '<div class="report-section"><h3>Dates & horaires</h3>'+schedule+'</div>'+
       '<div class="grid">'+locationBlock(p)+onlineBlock(p)+'</div>'+
