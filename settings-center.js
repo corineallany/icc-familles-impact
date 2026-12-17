@@ -5,7 +5,17 @@ function settingValue(k,def={}){return db.settings.find(x=>x.key===k)?.value||de
 async function loadAdminSettings(){if(!isDirection()&&!roles.some(r=>ux.permissions.find(p=>p.role===r.role)?.can_settings))return;const [e,d,a]=await Promise.all([sb.from('exceptional_access').select('*').order('created_at',{ascending:false}).limit(300),sb.from('user_devices').select('*').order('last_seen_at',{ascending:false}).limit(300),sb.from('audit_log').select('*').order('created_at',{ascending:false}).limit(100)]);adminData={exceptions:e.data||[],devices:d.data||[],audit:a.data||[]}}
 const _loadDataSettings=loadData;loadData=async function(){await _loadDataSettings();await loadAdminSettings()};
 function settingsPage(){return `<div class="settings-shell"><div class="card"><div class="toolbar"><div><h2>Paramètres</h2><p class="muted">Centre de configuration de l’application FI — ICC Le Mans.</p></div></div><div class="settings-tabs">${[['general','Général'],['meetings','Rencontres & horaires'],['season','Saisons & calendrier'],['roles','Rôles & permissions'],['notifications','Notifications'],['admin','Administration']].map(([k,l])=>`<button class="${settingsTab===k?'active':''}" onclick="settingsTab='${k}';render()">${l}</button>`).join('')}</div></div>${settingsBody(settingsTab)}</div>`}
-function settingsBody(t){if(t==='general')return settingsGeneral();if(t==='meetings')return settingsMeetings();if(t==='season')return settingsSeason();if(t==='roles')return settingsRoles();if(t==='notifications')return settingsNotifications();return settingsAdmin()}
+function settingsBody(t){
+ if(t==='general')return settingsGeneral();
+ if(t==='meetings')return settingsMeetings();
+ if(t==='season')return settingsSeason();
+ if(t==='roles'){
+  const sections=[['Direction',()=>settingsDirection()],['Pilotes & Copilotes',()=>settingsFamilyLeadership()],['Droits & accès',()=>settingsRolePermissions()],['Exceptions',()=>settingsExceptions()]];
+  return sections.map(([name,renderSection])=>{try{return renderSection()}catch(e){console.error('[FI paramètres] '+name,e);return '<div class="card alert"><b>'+name+'</b><p class="muted">Cette partie n’a pas pu être affichée : '+esc(e?.message||e)+'</p></div>'}}).join('');
+ }
+ if(t==='notifications')return settingsNotifications();
+ return settingsAdmin();
+}
 function settingsGeneral(){const g=settingValue('general',{church_name:'ICC Le Mans',fi_label:'Familles d’Impact'}),b=settingValue('birthday',{dashboard_days:30,family_days:60,show_year:false});return `<div class="section-grid"><div class="card"><h3>Identité</h3><div class="form-stack"><label>Église<input id="sgChurch" value="${esc(g.church_name||'')}"></label><label>Nom du ministère<input id="sgLabel" value="${esc(g.fi_label||'')}"></label><button class="primary" onclick="saveGeneralSettings()">Enregistrer</button></div></div><div class="card"><h3>Anniversaires</h3><p class="muted">L’année de naissance n’est pas nécessaire : seuls le jour et le mois sont utilisés.</p><div class="form-stack"><label>À afficher sur le tableau de bord<input id="sgDashDays" type="number" min="1" max="365" value="${b.dashboard_days||30}"> jours</label><label>À afficher dans chaque FI/FIJ<input id="sgFamDays" type="number" min="1" max="365" value="${b.family_days||60}"> jours</label><button class="primary" onclick="saveBirthdaySettings()">Enregistrer</button></div></div></div>`}
 async function saveSetting(key,value){const {error}=await sb.from('app_settings').upsert({key,value,updated_at:new Date().toISOString()},{onConflict:'key'});if(error)throw error;await loadData();render()}
 async function saveGeneralSettings(){await saveSetting('general',{church_name:sgChurch.value.trim(),fi_label:sgLabel.value.trim()});alert('Paramètres généraux enregistrés.')}
