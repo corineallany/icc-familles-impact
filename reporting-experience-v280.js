@@ -20,7 +20,7 @@
     const today=todayISO(), out=[], seen=new Set();
     const add=(date,meeting,occurrence)=>{
       if(!date || date>today || hasReportForDate(fid,date))return;
-      const fam=(db.families||[]).find(f=>+f.id===+fid);if((db.pauses||[]).some(p=>p.active!==false&&p.starts_on<=date&&p.ends_on>=date&&(p.scope==='BOTH'||p.scope===fam?.family_type)))return;
+      const fam=(db.families||[]).find(f=>+f.id===+fid);const paused=(db.pauses||[]).some(p=>p.active!==false&&p.starts_on<=date&&p.ends_on>=date&&(p.scope==='BOTH'||p.scope===fam?.family_type));if(paused&&!meeting)return;
       const key=+fid+':'+date;
       if(seen.has(key))return;
       if(meeting && !isPastMeeting(meeting))return;
@@ -73,7 +73,7 @@
     const familyField=isDir()
       ? '<label>FI / FIJ<select id="reportStartFamilyV280" onchange="updateReportingStartFamilyV280()">'+allowed.map(f=>'<option value="'+f.id+'" '+(+f.id===+chosen.id?'selected':'')+'>'+escHtml(f.name)+'</option>').join('')+'</select></label>'
       : '<div class="report-family-lock"><span class="muted">FI concernée</span><strong>'+escHtml(chosen.name)+'</strong><input type="hidden" id="reportStartFamilyV280" value="'+chosen.id+'"></div>';
-    modal.innerHTML='<div class="modal-card report-start-modal v285-start"><button class="close" onclick="closeModal()">×</button><div class="report-hero"><div><p class="eyebrow">ESPACE REPORTING</p><h2>Faire mon reporting</h2><p class="muted">Choisissez la FI et la date. Le formulaire apparaîtra juste en dessous.</p></div></div><div class="form-stack">'+familyField+'<label>Date de la rencontre<input id="reportStartDateV280" type="date" value="'+escHtml(prefillDate)+'" onchange="startReportingV280()"></label><p class="muted" id="reportStartInfoV280">Sélectionnez une date pour afficher les informations de la rencontre.</p><div id="reportInlineFormV280"></div></div></div>';
+    modal.innerHTML='<div class="modal-card report-start-modal v285-start"><button class="close" onclick="closeModal()">×</button><div class="report-hero"><div><p class="eyebrow">ESPACE REPORTING</p><h2>Faire mon reporting</h2><p class="muted">Choisissez la FI et la date. Le formulaire apparaîtra juste en dessous.</p></div></div><div class="form-stack">'+familyField+'<label class="report-start-date-field">Date de la rencontre<input id="reportStartDateV280" type="date" value="'+escHtml(prefillDate)+'" onchange="startReportingV280()"></label><p class="muted" id="reportStartInfoV280">Sélectionnez une date pour afficher les informations de la rencontre.</p><div id="reportInlineFormV280"></div></div></div>';
     modal.classList.remove('hidden');
     if(prefillDate)startReportingV280();
   };
@@ -154,10 +154,7 @@
 
   const previousFamilyBody=window.familySpaceBody;
   window.familySpaceBody=function(f,tab,x){
-    if(tab==='overview'){
-      const reports=(db.reports||[]).filter(r=>{const m=(db.meetings||[]).find(z=>+z.id===+r.meeting_id);return m&&+m.family_id===+f.id}).length;
-      return '<div class="grid"><div class="card metric clickable" onclick="familySpace('+f.id+',\'members\')"><span>Membres</span><strong>'+x.ms.length+'</strong></div><div class="card metric"><span>Reportings réalisés</span><strong>'+reports+'</strong></div></div><div class="card"><div class="toolbar"><div><h3>Votre espace '+escHtml(f.family_type)+'</h3><p class="muted">Les rencontres restent consultables et modifiables depuis le calendrier général.</p></div><button class="ghost" onclick="go(\'Planning\')">Ouvrir le calendrier</button></div></div>';
-    }
+    if(tab==='overview')return typeof previousFamilyBody==='function'?previousFamilyBody(f,tab,x):'';
     if(tab==='reporting'){
       const rows=(db.reports||[]).map(r=>({r,m:(db.meetings||[]).find(z=>+z.id===+r.meeting_id)})).filter(x=>x.m&&+x.m.family_id===+f.id).sort((a,b)=>String(b.m.scheduled_date).localeCompare(String(a.m.scheduled_date)));
       return '<div class="card"><div class="toolbar"><div><h3>Reporting de '+escHtml(f.name)+'</h3><p class="muted">Consultation des fiches enregistrées pour cette FI/FIJ.</p></div></div>'+(rows.map(x=>'<div class="family-row clickable" onclick="openReportingReadV207('+x.m.id+')"><div><b>'+escHtml(x.m.title||'Rencontre')+'</b><div class="muted">'+escHtml(reportDateLabel(x.m.scheduled_date))+'</div></div><span class="pill">'+escHtml(x.r.status||'Validé')+'</span></div>').join('')||'<p class="muted">Aucun reporting enregistré.</p>')+'</div>';
@@ -176,7 +173,7 @@
     };
   }
   const style=document.createElement('style');
-  style.textContent='.report-entry-card{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:16px}.report-entry-copy h2{margin:2px 0 6px}.report-suggestions{margin-bottom:18px}.report-date-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--border,#e5e7eb)}.report-date-row>div{display:flex;flex-direction:column;gap:3px;min-width:0}.report-date-row span{color:var(--muted,#6b7280);font-size:.92rem}.report-start-modal{max-width:620px}.report-family-lock{display:flex;flex-direction:column;gap:5px;padding:12px 14px;border:1px solid var(--border,#e5e7eb);border-radius:12px;background:var(--surface,#fff)}.report-family-lock strong{font-size:1.05rem}.family-space-v280 .profile-tabs{display:flex;flex-wrap:wrap;gap:8px}.family-space-v280 .profile-tabs button{min-width:0}@media(max-width:640px){.report-entry-card{align-items:stretch;flex-direction:column}.report-entry-card>.primary{width:100%}.report-date-row{align-items:flex-start}.report-date-row>.ghost{flex-shrink:0}.report-start-modal{width:calc(100vw - 24px);max-width:none}}';
+  style.textContent='.report-entry-card{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:16px}.report-entry-copy h2{margin:2px 0 6px}.report-suggestions{margin-bottom:18px}.report-date-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--border,#e5e7eb)}.report-date-row>div{display:flex;flex-direction:column;gap:3px;min-width:0}.report-date-row span{color:var(--muted,#6b7280);font-size:.92rem}.report-start-modal{max-width:620px}.report-start-date-field{display:grid!important;grid-template-columns:1fr;gap:7px!important;align-items:start!important}.report-start-date-field input[type=date]{width:220px!important;max-width:100%;height:40px!important;min-height:40px!important;padding:7px 10px!important}.report-family-lock{display:flex;flex-direction:column;gap:5px;padding:12px 14px;border:1px solid var(--border,#e5e7eb);border-radius:12px;background:var(--surface,#fff)}.report-family-lock strong{font-size:1.05rem}.family-space-v280 .profile-tabs{display:flex;flex-wrap:wrap;gap:8px}.family-space-v280 .profile-tabs button{min-width:0}@media(max-width:640px){.report-entry-card{align-items:stretch;flex-direction:column}.report-entry-card>.primary{width:100%}.report-date-row{align-items:flex-start}.report-date-row>.ghost{flex-shrink:0}.report-start-modal{width:calc(100vw - 24px);max-width:none}}';
   document.head.appendChild(style);
   console.log('[FI] Reporting Experience v280 loaded');
 })();
