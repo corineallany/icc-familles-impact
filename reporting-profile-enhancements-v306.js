@@ -89,7 +89,7 @@ window.editProgramV306=function(id){
  const p=db.programs.find(x=>+x.id===+id);if(!p)return;
  const days=daysFor(p),targets=new Set((db.targets||[]).filter(x=>+x.program_id===+id).map(x=>+x.family_id)),selected=['SELECTED','SELECTED_FAMILIES'].includes(p.target_scope);
  modal.innerHTML='<div class="modal-card wide"><button class="close" onclick="closeModal()">×</button><p class="eyebrow">MODIFIER LE PROGRAMME</p><h2>'+e(p.title)+'</h2><div class="fi-edit-form-v306">'+
- '<label>Titre<input id="epTitleV306" value="'+e(p.title)+'"></label><label>Type<select id="epKindV306">'+['Programme','Programme de prière','Événement','Formation','Réunion'].map(x=>'<option '+(x===p.kind?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'+
+ '<label>Titre<input id="epTitleV306" value="'+e(p.title)+'"></label><label>Type<select id="epKindV306">'+[...new Set([p.kind,'Programme','Programme de prière','Événement','Formation','Réunion'])].filter(Boolean).map(x=>'<option '+(x===p.kind?'selected':'')+'>'+e(x)+'</option>').join('')+'</select></label>'+
  '<label>Thème<input id="epThemeV306" value="'+e(p.theme||'')+'"></label><label>Public<input id="epAudienceV306" value="'+e(p.audience||'Tous')+'"></label>'+
  '<label class="wide">Précisions / contenu<textarea id="epDetailsV306" rows="4">'+e(p.theme_description||p.notes||'')+'</textarea></label>'+
  '<label class="inline"><input id="epOnlineV306" type="checkbox" '+(p.is_online?'checked':'')+'> Programme en ligne</label><label id="epLocLabelV306">Lieu<input id="epLocV306" value="'+e(p.location||'')+'"></label><label id="epUrlLabelV306" class="wide">Lien<input id="epUrlV306" type="url" value="'+e(p.online_url||'')+'"></label>'+
