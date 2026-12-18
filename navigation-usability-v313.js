@@ -3,18 +3,21 @@
   function sidebar(){return document.querySelector('.sidebar')}
   function bind(){
     const brand=document.querySelector('.sidebar .brand');
-    if(brand){brand.style.cursor='pointer';brand.title='Accueil';brand.onclick=function(){if(typeof go==='function')go('Accueil');document.body.classList.remove('fi-mobile-nav-open')}}
+    if(brand){brand.style.cursor='pointer';brand.title='Accueil';brand.onclick=function(){if(typeof go==='function')go('Accueil');document.body.classList.remove('fi-mobile-nav-open','fi-sidebar-collapsed')}}
     const header=document.querySelector('#workspace main header');
-    if(header&&!document.getElementById('fiSidebarToggle')){
-      const b=document.createElement('button');b.id='fiSidebarToggle';b.type='button';b.className='ghost';b.setAttribute('aria-label','Ouvrir le menu');b.title='Ouvrir le menu';b.textContent='☰';
-      b.onclick=function(){const open=document.body.classList.toggle('fi-mobile-nav-open');b.setAttribute('aria-label',open?'Fermer le menu':'Ouvrir le menu');b.title=open?'Fermer le menu':'Ouvrir le menu'};
-      const heading=header.firstElementChild;if(heading)header.insertBefore(b,heading);else header.prepend(b);
+    if(header){
+      let b=document.getElementById('fiSidebarToggle');
+      if(!b){b=document.createElement('button');b.id='fiSidebarToggle';b.type='button';b.className='ghost';b.textContent='☰'}
+      b.setAttribute('aria-label','Ouvrir le menu');b.title='Ouvrir le menu';
+      b.onclick=function(){const open=document.body.classList.toggle('fi-mobile-nav-open');document.body.classList.remove('fi-sidebar-collapsed');b.setAttribute('aria-label',open?'Fermer le menu':'Ouvrir le menu');b.title=open?'Fermer le menu':'Ouvrir le menu'};
+      const heading=header.firstElementChild;if(heading&&b!==heading)header.insertBefore(b,heading);else if(!b.parentElement)header.prepend(b);
     }
     const actions=document.querySelector('#workspace main header .header-actions');
-    if(actions&&window.current!=='Accueil'&&!document.getElementById('fiBackBtn')){
-      const b=document.createElement('button');b.id='fiBackBtn';b.type='button';b.className='ghost';b.textContent='←';b.title='Retour';b.setAttribute('aria-label','Retour à la page précédente');
+    if(actions&&window.current!=='Accueil'){
+      let b=document.getElementById('fiBackBtn');
+      if(!b){b=document.createElement('button');b.id='fiBackBtn';b.type='button';b.className='ghost';b.textContent='←';actions.prepend(b)}
+      b.title='Retour';b.setAttribute('aria-label','Retour à la page précédente');
       b.onclick=function(){const h=window.fiNavHistory;if(Array.isArray(h)&&h.length){const prev=h.pop();if(typeof go==='function')go(prev);if(Array.isArray(h)&&h.length&&h[h.length-1]===window.current)h.pop()}else if(typeof go==='function')go('Accueil')};
-      actions.prepend(b);
     }else if(actions&&window.current==='Accueil')document.getElementById('fiBackBtn')?.remove();
   }
   const brandGo=window.go;
