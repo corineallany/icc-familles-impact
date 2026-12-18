@@ -126,3 +126,10 @@ body.fi-sidebar-collapsed .sidebar nav button{text-align:center;padding-left:8px
 body.fi-sidebar-collapsed main{margin-left:76px!important;transition:margin-left .18s ease}
 @media(max-width:900px){body.fi-sidebar-collapsed .sidebar{width:0!important;padding-left:0!important;padding-right:0!important;overflow:hidden!important;transform:translateX(-100%)}body.fi-sidebar-collapsed main{margin-left:0!important}}
 .sidebar, #workspace main{transition:width .18s ease,margin-left .18s ease,transform .18s ease}
+
+/* v312 — navigation visible et explicite sur tous les modules */
+.fi-back,.fi-menu-toggle{display:inline-flex!important;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:8px 12px!important;border:1px solid #dbe3ee!important;border-radius:12px!important;background:#fff!important;color:#172554!important;font-weight:650;white-space:nowrap}
+.fi-back{margin-right:8px}
+.fi-menu-toggle{margin-left:8px}
+.fi-menu-label{font-size:13px}
+@media(max-width:640px){.fi-back,.fi-menu-toggle{min-height:42px;padding:8px 10px!important}.fi-menu-label{display:inline}}
