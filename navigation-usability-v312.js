@@ -3,10 +3,6 @@
   const originalGo=window.go;
   window.go=function(page){
     const from=window.current;
-    if(from&&page!==from&&Array.isArray(window.fiNavHistory)){
-      window.fiNavHistory.push(from);
-      if(window.fiNavHistory.length>40)window.fiNavHistory.shift();
-    }
     if(typeof window.setPageHash==='function'){
       const hash=page==='Accueil'?'':'#'+encodeURIComponent(page);
       history.pushState({fiPage:page},'',location.pathname+location.search+hash);
