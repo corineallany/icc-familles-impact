@@ -118,18 +118,17 @@ html.fi-booting #workspace:not(.hidden){visibility:hidden!important;opacity:0!im
 @media(max-width:700px){.finder-search{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.finder-search .finder-address-wrap{grid-column:1/-1;min-width:0}.finder-search>button{grid-column:1/-1;width:100%}.finder-search input{min-width:0;width:100%}.finder .row-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.finder .row-actions button{max-width:100%;white-space:normal}}
 
 
-/* v281 — barre latérale repliable depuis le logo Familles d’Impact */
-body.fi-sidebar-collapsed .sidebar{width:76px!important;transition:width .18s ease,transform .18s ease}
-body.fi-sidebar-collapsed .sidebar .brand{justify-content:center;padding-left:0;padding-right:0}
-body.fi-sidebar-collapsed .sidebar .brand>div:last-child,body.fi-sidebar-collapsed .sidebar .user>div:not(.avatar),body.fi-sidebar-collapsed .sidebar nav button span{display:none!important}
-body.fi-sidebar-collapsed .sidebar nav button{text-align:center;padding-left:8px;padding-right:8px}
-body.fi-sidebar-collapsed main{margin-left:76px!important;transition:margin-left .18s ease}
-@media(max-width:900px){body.fi-sidebar-collapsed .sidebar{width:0!important;padding-left:0!important;padding-right:0!important;overflow:hidden!important;transform:translateX(-100%)}body.fi-sidebar-collapsed main{margin-left:0!important}}
-.sidebar, #workspace main{transition:width .18s ease,margin-left .18s ease,transform .18s ease}
 
-/* v312 — navigation visible et explicite sur tous les modules */
-.fi-back,.fi-menu-toggle{display:inline-flex!important;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:8px 12px!important;border:1px solid #dbe3ee!important;border-radius:12px!important;background:#fff!important;color:#172554!important;font-weight:650;white-space:nowrap}
-.fi-back{margin-right:8px}
-.fi-menu-toggle{margin-left:8px}
-.fi-menu-label{font-size:13px}
-@media(max-width:640px){.fi-back,.fi-menu-toggle{min-height:42px;padding:8px 10px!important}.fi-menu-label{display:inline}}
+/* v313 — navigation discrète : conserver la barre et son emplacement d’origine */
+#fiSidebarToggle{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0!important;border:0!important;background:transparent!important;color:inherit!important;font-size:21px;line-height:1;box-shadow:none!important}
+#fiSidebarToggle:hover{background:#eef1f6!important;border-radius:9px}
+#fiBackBtn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0!important;border:0!important;background:transparent!important;color:inherit!important;font-size:20px;line-height:1;box-shadow:none!important}
+#fiBackBtn:hover{background:#eef1f6!important;border-radius:9px}
+@media(max-width:900px){
+  body.fi-mobile-nav-open .sidebar{width:255px!important;z-index:1000;box-shadow:8px 0 28px rgba(0,0,0,.18)}
+  body.fi-mobile-nav-open .sidebar .brand>div:last-child,
+  body.fi-mobile-nav-open .sidebar .user-copy,
+  body.fi-mobile-nav-open .sidebar .user-chevron,
+  body.fi-mobile-nav-open .sidebar nav button span{display:block!important}
+  body.fi-mobile-nav-open main{margin-left:76px!important}
+}
