@@ -119,16 +119,6 @@ html.fi-booting #workspace:not(.hidden){visibility:hidden!important;opacity:0!im
 
 
 
-/* v313 — navigation discrète : conserver la barre et son emplacement d’origine */
-#fiSidebarToggle{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0!important;border:0!important;background:transparent!important;color:inherit!important;font-size:21px;line-height:1;box-shadow:none!important}
-#fiSidebarToggle:hover{background:#eef1f6!important;border-radius:9px}
+/* v314 — flèche Retour discrète, sans ajouter de second burger */
 #fiBackBtn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0!important;border:0!important;background:transparent!important;color:inherit!important;font-size:20px;line-height:1;box-shadow:none!important}
 #fiBackBtn:hover{background:#eef1f6!important;border-radius:9px}
-@media(max-width:900px){
-  body.fi-mobile-nav-open .sidebar{width:255px!important;z-index:1000;box-shadow:8px 0 28px rgba(0,0,0,.18)}
-  body.fi-mobile-nav-open .sidebar .brand>div:last-child,
-  body.fi-mobile-nav-open .sidebar .user-copy,
-  body.fi-mobile-nav-open .sidebar .user-chevron,
-  body.fi-mobile-nav-open .sidebar nav button span{display:block!important}
-  body.fi-mobile-nav-open main{margin-left:76px!important}
-}
