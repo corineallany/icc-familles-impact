@@ -116,3 +116,13 @@ html.fi-booting #workspace:not(.hidden){visibility:hidden!important;opacity:0!im
 .option-title-v204{padding:10px 14px;margin:0;background:#f8fafc;border-bottom:1px solid #edf0f4;color:#334155}
 .transit-option-v204 .setram-journey-v220{border:0;border-radius:0}
 @media(max-width:700px){.finder-search{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.finder-search .finder-address-wrap{grid-column:1/-1;min-width:0}.finder-search>button{grid-column:1/-1;width:100%}.finder-search input{min-width:0;width:100%}.finder .row-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.finder .row-actions button{max-width:100%;white-space:normal}}
+
+
+/* v281 — barre latérale repliable depuis le logo Familles d’Impact */
+body.fi-sidebar-collapsed .sidebar{width:76px!important;transition:width .18s ease,transform .18s ease}
+body.fi-sidebar-collapsed .sidebar .brand{justify-content:center;padding-left:0;padding-right:0}
+body.fi-sidebar-collapsed .sidebar .brand>div:last-child,body.fi-sidebar-collapsed .sidebar .user>div:not(.avatar),body.fi-sidebar-collapsed .sidebar nav button span{display:none!important}
+body.fi-sidebar-collapsed .sidebar nav button{text-align:center;padding-left:8px;padding-right:8px}
+body.fi-sidebar-collapsed main{margin-left:76px!important;transition:margin-left .18s ease}
+@media(max-width:900px){body.fi-sidebar-collapsed .sidebar{width:0!important;padding-left:0!important;padding-right:0!important;overflow:hidden!important;transform:translateX(-100%)}body.fi-sidebar-collapsed main{margin-left:0!important}}
+.sidebar, #workspace main{transition:width .18s ease,margin-left .18s ease,transform .18s ease}
