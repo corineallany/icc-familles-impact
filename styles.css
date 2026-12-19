@@ -122,3 +122,13 @@ html.fi-booting #workspace:not(.hidden){visibility:hidden!important;opacity:0!im
 /* v314 — flèche Retour discrète, sans ajouter de second burger */
 #fiBackBtn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0!important;border:0!important;background:transparent!important;color:inherit!important;font-size:20px;line-height:1;box-shadow:none!important}
 #fiBackBtn:hover{background:#eef1f6!important;border-radius:9px}
+
+/* Démarrage FI : écran d’ouverture immédiat, retiré dès que l’accueil est prêt */
+.fi-boot-splash{position:fixed;inset:0;z-index:5000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#f7f8fb;color:#172033;font-family:inherit}
+.fi-boot-splash.hidden{display:none!important}
+.fi-boot-mark{width:54px;height:54px;display:grid;place-items:center;border-radius:16px;background:#081d66;color:#fff;font-weight:800;font-size:20px;letter-spacing:.04em}
+.fi-boot-splash strong{font-size:20px;letter-spacing:.01em}
+.fi-boot-splash span{font-size:14px;color:#667085}
+.fi-boot-splash i{display:block;width:28px;height:28px;margin-top:8px;border:3px solid #d9e1f2;border-top-color:#081d66;border-radius:50%;animation:fi-boot-spin .75s linear infinite}
+@keyframes fi-boot-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.fi-boot-splash i{animation:none}}
