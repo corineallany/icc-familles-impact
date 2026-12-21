@@ -202,3 +202,21 @@ html.fi-booting #workspace:not(.hidden){visibility:hidden!important;opacity:0!im
 .fi-pu-scope>label{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;color:#4f5c70}
 .fi-pu-scope select{min-width:190px;height:38px;padding:7px 11px;border:1px solid #cfd9e8;border-radius:9px;background:#fff;color:#20304a;font-weight:650}
 @media(max-width:640px){.fi-pu-scope{align-items:stretch;flex-direction:column}.fi-pu-scope>label{justify-content:space-between}.fi-pu-scope select{flex:1;min-width:0}}
+
+/* Pilotage v322 — perimeter and period in one compact panel; encounter-level reporting */
+.fi-pilot-ux-v315{gap:10px}
+.fi-pu-header{margin-bottom:0;gap:8px}
+.fi-pu-control-panel{padding:10px 12px;border:1px solid #e3e9f2;border-radius:12px;background:#fafbfd}
+.fi-pu-control-panel .fi-pu-scope{display:grid;grid-template-columns:minmax(160px,.8fr) minmax(170px,1fr) minmax(170px,1fr) auto;align-items:center;gap:10px;padding:0;border:0;background:transparent}
+.fi-pu-control-panel .fi-pu-scope>label{display:grid;gap:4px;align-items:start}
+.fi-pu-control-panel .fi-pu-scope select{width:100%;min-width:0;height:36px}
+.fi-pu-control-panel .fi-pu-custom{grid-column:2 / -1;justify-self:start}
+.fi-pu-control-panel .fi-pu-range{justify-self:end}
+.fi-pu-meeting-group{margin:8px 0}
+.fi-pu-meeting-group>summary{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.fi-pu-meeting-group>summary span{display:grid;gap:3px}
+.fi-pu-meeting-group>summary small{font-size:11px;color:#778196}
+.fi-pu-meeting-group>summary strong{font-size:13px;text-align:right}
+.fi-pu-empty{padding:14px 0;color:#6b7280}
+.fi-pu-select-first{margin:10px 0;padding:12px;border:1px dashed #d8dfeb;border-radius:10px}
+@media(max-width:760px){.fi-pu-control-panel .fi-pu-scope{grid-template-columns:1fr 1fr}.fi-pu-control-panel .fi-pu-scope>div{grid-column:1/-1}.fi-pu-control-panel .fi-pu-custom{grid-column:1/-1}.fi-pu-control-panel .fi-pu-range{grid-column:1/-1;justify-self:start}.fi-pu-meeting-group>summary{align-items:flex-start;flex-direction:column}.fi-pu-meeting-group>summary strong{text-align:left}}
