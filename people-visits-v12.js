@@ -1,7 +1,7 @@
 /* v12 — Nouveaux, fréquentants, visiteurs et changements FI/FIJ. */
 (function(){
  const oldLoad=loadData;
- loadData=async function(){await oldLoad();const [p,v,mv]=await Promise.all([sb.from('people_contacts').select('*'),sb.from('family_visit_log').select('*').order('created_at',{ascending:false}),sb.from('member_movements').select('*').order('starts_on',{ascending:false})]);if(p.error)throw p.error;if(v.error)throw v.error;db.people=p.data||[];db.visitLog=v.data||[];db.movements=mv.data||[]};
+ loadData=async function(){await oldLoad();const [p,v,mv,rh]=await Promise.all([sb.from('people_contacts').select('*'),sb.from('family_visit_log').select('*').order('created_at',{ascending:false}),sb.from('member_movements').select('*').order('starts_on',{ascending:false}),sb.from('role_assignments').select('*').order('starts_at',{ascending:true})]);if(p.error)throw p.error;if(v.error)throw v.error;if(mv.error)throw mv.error;if(rh.error)throw rh.error;db.people=p.data||[];db.visitLog=v.data||[];db.movements=mv.data||[];db.roleHistory=rh.data||[]};
  const pname=p=>[p?.first_name,p?.last_name].filter(Boolean).join(' ');
  function visitMeeting(v){return db.meetings.find(m=>+m.id===+v.meeting_id)}
  function visitsOf(pid){return (db.visitLog||[]).filter(v=>+v.person_id===+pid)}
