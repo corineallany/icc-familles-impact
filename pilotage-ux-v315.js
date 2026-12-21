@@ -61,7 +61,7 @@
  }
  function result(key,d){
   const f=d.familyRows,m=d.memberRows;
-  if(key==='regular'){const eligible=f.filter(x=>x.meetings>=5).sort((a,b)=>b.rate-a.rate||b.meetings-a.meetings);return '<h3>Régularité des FI/FIJ</h3><p class="muted">Classement établi uniquement à partir des FI/FIJ ayant au moins 5 rencontres sur la période.</p>'+familyRank(eligible,x=>x.rate+' % · '+x.meetings+' rencontres')+(eligible.length?'':'<p class="muted">Aucune FI/FIJ n’a encore atteint le seuil de 5 rencontres sur cette période.</p>');}
+  if(key==='regular'){const eligible=f.filter(x=>x.meetings>=5&&x.expected>0).sort((a,b)=>b.rate-a.rate||b.meetings-a.meetings);return '<h3>Régularité des FI/FIJ</h3><p class="muted">Classement établi uniquement à partir des FI/FIJ ayant au moins 5 rencontres sur la période.</p>'+familyRank(eligible,x=>x.rate+' % · '+x.meetings+' rencontres')+(eligible.length?'':'<p class="muted">Aucune FI/FIJ n’a encore atteint le seuil de 5 rencontres sur cette période.</p>');}
   if(key==='attendance'){const rows=f.filter(x=>x.expected>0).sort((a,b)=>b.expected-a.expected);return '<h3>Participation enregistrée</h3>'+(rows.length?familyRank(rows,x=>x.expected+' présences'):noData());}
   if(key==='absences'){const rows=f.filter(x=>x.expected>x.present).sort((a,b)=>(b.expected-b.present)-(a.expected-a.present));return '<h3>Absences enregistrées</h3>'+(rows.length?familyRank(rows,x=>(x.expected-x.present)+' absences'):noData());}
   if(key==='newcomers'||key==='welcomeVolume'){const rows=f.filter(x=>x.newcomers>0).sort((a,b)=>b.newcomers-a.newcomers);return '<h3>Accueil des nouveaux</h3>'+(rows.length?familyRank(rows,x=>x.newcomers+' nouveaux'):noData());}
