@@ -132,3 +132,24 @@ html.fi-booting #workspace:not(.hidden){visibility:hidden!important;opacity:0!im
 .fi-boot-splash i{display:block;width:28px;height:28px;margin-top:8px;border:3px solid #d9e1f2;border-top-color:#081d66;border-radius:50%;animation:fi-boot-spin .75s linear infinite}
 @keyframes fi-boot-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.fi-boot-splash i{animation:none}}
+
+/* Pilotage membres v313 — lecture claire, compacte et responsive */
+.fi-pilot-members-v313{margin-top:24px;padding:24px;background:#fff;border:1px solid #e7eaf0;border-radius:18px}
+.fi-pilot-section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:18px}
+.fi-pilot-section-head h2{margin:4px 0 6px;font-size:1.35rem}
+.fi-pilot-section-head input{width:min(300px,100%);padding:10px 12px;border:1px solid #dce2eb;border-radius:11px;background:#fbfcfe}
+.fi-pilot-member-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.fi-pilot-rank{min-width:0;padding:16px;border:1px solid #edf0f4;border-radius:14px}
+.fi-pilot-rank h3{margin:0 0 12px;font-size:1rem}
+.fi-pilot-person{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:11px 8px;border:0;border-top:1px solid #edf0f4;background:transparent;text-align:left;color:inherit;cursor:pointer}
+.fi-pilot-person:hover{background:#f8faff}
+.fi-pilot-person span:first-child{min-width:0;display:flex;flex-direction:column;gap:4px}
+.fi-pilot-person small{color:#697586;font-size:12px;line-height:1.35}
+.fi-pilot-person strong{font-size:15px;color:#183a78;white-space:nowrap}
+.fi-member-activity-v313 .grid{margin:18px 0}
+.fi-member-timeline-v313{margin-top:18px;padding-top:14px;border-top:1px solid #e8ebf0}
+.fi-member-timeline-v313 h3{font-size:1rem;margin:0 0 10px}
+.fi-followup-confidential{display:flex;align-items:flex-start;gap:7px;padding:9px 11px;background:#f5f7fc;border-left:3px solid #344d8a;border-radius:8px;color:#465577;font-size:12px;line-height:1.45}
+.report-confidential-followup{margin-top:10px;padding:12px;background:#f5f7fc;border:1px solid #dfe5f1;border-radius:10px}
+.report-confidential-followup b{font-size:12px;color:#344d8a}
+@media(max-width:700px){.fi-pilot-members-v313{padding:15px;border-radius:14px}.fi-pilot-section-head{flex-direction:column}.fi-pilot-section-head input{width:100%;box-sizing:border-box}.fi-pilot-member-grid{grid-template-columns:1fr}.fi-member-activity-v313 .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
