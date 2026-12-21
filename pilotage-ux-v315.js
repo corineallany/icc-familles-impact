@@ -59,6 +59,16 @@
   const gs=reportGroups(d),html=gs.map(g=>reportGroupHtml(g,mode)).filter(Boolean).join('');
   return html||noData();
  }
+ function reportFamilyConsistency(d){
+  const reports=new Set(d.reports.map(r=>+r.meeting_id));
+  const rows=(db.families||[]).filter(f=>window.__pilotScopeV315==='ALL'||f.family_type===window.__pilotScopeV315).map(f=>{
+   const ms=d.meetings.filter(m=>+m.family_id===+f.id&&m.reporting_required!==false);
+   const completed=ms.filter(m=>reports.has(+m.id)).length,missing=ms.length-completed;
+   return{family:f,meetings:ms,completed,missing,rate:ms.length?Math.round(completed/ms.length*100):0};
+  }).filter(x=>x.meetings.length).sort((a,b)=>a.rate-b.rate||b.missing-a.missing);
+  if(!rows.length)return noData();
+  return '<p class="muted">Classement par famille, avec le détail des rencontres à l’ouverture de chaque ligne.</p>'+rows.map(x=>'<details class="fi-pu-ranking"><summary><span><b>'+escU(x.family.name)+'</b><small>'+escU(x.family.family_type)+'</small></span><strong>'+x.rate+' % · '+x.completed+'/'+x.meetings.length+' · '+x.missing+' manquant(s)</strong></summary>'+x.meetings.sort((a,b)=>b.scheduled_date.localeCompare(a.scheduled_date)).map(m=>'<div class="fi-pu-suggestion"><span><b>Rencontre du '+new Date(m.scheduled_date+'T12:00:00').toLocaleDateString('fr-FR')+'</b></span><strong>'+(reports.has(+m.id)?'Complété':'Manquant')+'</strong></div>').join('')+'</details>').join('');
+ }
  function result(key,d){
   const f=d.familyRows,m=d.memberRows;
   if(key==='regular'){const eligible=f.filter(x=>x.meetings>=5&&x.expected>0).sort((a,b)=>b.rate-a.rate||b.meetings-a.meetings);return '<h3>Régularité des FI/FIJ</h3><p class="muted">Classement établi uniquement à partir des FI/FIJ ayant au moins 5 rencontres sur la période.</p>'+familyRank(eligible,x=>x.rate+' % · '+x.meetings+' rencontres')+(eligible.length?'':'<p class="muted">Aucune FI/FIJ n’a encore atteint le seuil de 5 rencontres sur cette période.</p>');}
@@ -72,7 +82,7 @@
   if(key==='memberActivity'){const rows=m.slice().sort((a,b)=>a.name.localeCompare(b.name));return '<h3>Consulter l’activité d’un membre</h3><p class="muted">Recherchez un prénom ou un nom, puis sélectionnez la personne pour ouvrir sa fiche. Aucun membre n’est sélectionné automatiquement.</p>'+(rows.length?'<div class="fi-pu-search"><label>Rechercher un membre</label><input type="search" placeholder="Commencer à taper un prénom ou un nom…" oninput="filterPilotSuggestionsV315(this)"><div class="fi-pu-suggestions">'+rows.map(x=>personOption(x,'Ouvrir la fiche',true)).join('')+'</div></div>':noData());}
   if(key==='missing')return '<h3>Reportings manquants par rencontre</h3><p class="muted">Chaque ligne correspond à une rencontre commune. Ouvrez-la pour voir uniquement les FI/FIJ dont le reporting manque.</p>'+reportingMeetingList(d,'missing');
   if(key==='reportRate')return '<h3>Reportings complétés par rencontre</h3>'+reportingMeetingList(d,'all');
-  if(key==='reportConsistency')return '<h3>Régularité des reportings par rencontre</h3>'+reportingMeetingList(d,'all');
+  if(key==='reportConsistency')return '<h3>Régularité des reportings par FI/FIJ</h3>'+reportFamilyConsistency(d);
   if(key==='reportSpeed')return '<h3>Délais d’envoi par rencontre</h3><p class="muted">Rapide : jusqu’à 6 h après la fin prévue · dans la journée : 6 à 24 h · retard : plus de 24 h. Les enregistrements sans horodatage exploitable ne sont pas classés.</p>'+reportingMeetingList(d,'speed');
   if(key==='reportLate')return '<h3>Retards par rencontre</h3>'+reportingMeetingList(d,'late');
   if(key==='retention'){if(!d.cohort.length)return '<h3>Parcours des nouveaux accueillis</h3>'+noData();const same=d.cohort.filter(x=>x.journey==='same'),other=d.cohort.filter(x=>x.journey==='other'),none=d.cohort.filter(x=>x.journey==='none');return '<h3>Parcours des nouveaux accueillis</h3><div class="fi-pu-summary"><div><b>'+d.cohort.length+'</b><span>Nouveaux</span></div><div><b>'+same.length+'</b><span>Revenus ici</span></div><div><b>'+other.length+'</b><span>Allés ailleurs</span></div><div><b>'+none.length+'</b><span>Sans retour enregistré</span></div></div><div class="fi-pu-search"><label>Rechercher une personne</label><input type="search" placeholder="Saisir les premières lettres…" oninput="filterPilotSuggestionsV315(this)"><div class="fi-pu-suggestions">'+d.cohort.map(x=>'<button class="fi-pu-suggestion" hidden data-search="'+escU(x.name.toLowerCase())+'" onclick="openContactV12('+x.id+')"><span><b>'+escU(x.name)+'</b><small>'+escU(familyName(x.family))+' · '+x.date+' · '+escU(x.status)+'</small></span></button>').join('')+'</div></div><details class="fi-pu-ranking"><summary>Voir le détail de la cohorte ('+d.cohort.length+')</summary>'+d.cohort.map(x=>'<div class="fi-pu-suggestion"><span><b>'+escU(x.name)+'</b><small>'+escU(familyName(x.family))+' · '+x.date+'</small></span><strong>'+escU(x.status)+'</strong></div>').join('')+'</details><p class="muted">« Sans retour enregistré » signifie qu’aucune visite ultérieure n’apparaît dans le journal disponible.</p>'}
