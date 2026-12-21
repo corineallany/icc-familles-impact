@@ -195,3 +195,10 @@ html.fi-booting #workspace:not(.hidden){visibility:hidden!important;opacity:0!im
 .fi-pu-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}.fi-pu-summary>div{display:grid;gap:3px;padding:12px;background:#f8fafc;border:1px solid #e9edf4;border-radius:9px}.fi-pu-summary b{font-size:20px}.fi-pu-summary span{font-size:11px;color:#667085}
 .fi-pu-method{padding:10px 12px;border:1px solid #e5eaf2;border-radius:10px;background:#fafbfd}.fi-pu-method p{font-size:12px;color:#687386;line-height:1.5}
 @media(max-width:700px){.fi-pu-toolbar{align-items:stretch}.fi-pu-toolbar label{justify-content:space-between;width:100%}.fi-pu-toolbar select{flex:1;min-width:0}.fi-pu-custom{width:100%;flex-wrap:wrap}.fi-pu-custom input{flex:1;width:90px}.fi-pu-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.fi-pu-selectors{display:grid;grid-template-columns:1fr}.fi-pu-selectors select{min-width:0;width:100%}.fi-pu-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.fi-pu-winner{align-items:flex-start}}
+
+/* Pilotage — périmètre FI/FIJ choisi avant toute analyse */
+.fi-pu-scope{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 15px;border:1px solid #dfe6f0;border-radius:12px;background:#f5f7fb}
+.fi-pu-scope>div{display:grid;gap:3px}.fi-pu-scope>div strong{font-size:14px;color:#253653}.fi-pu-scope>div small{font-size:11px;color:#778196}
+.fi-pu-scope>label{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;color:#4f5c70}
+.fi-pu-scope select{min-width:190px;height:38px;padding:7px 11px;border:1px solid #cfd9e8;border-radius:9px;background:#fff;color:#20304a;font-weight:650}
+@media(max-width:640px){.fi-pu-scope{align-items:stretch;flex-direction:column}.fi-pu-scope>label{justify-content:space-between}.fi-pu-scope select{flex:1;min-width:0}}
