@@ -35,8 +35,9 @@
   const groupsMap=new Map();
   d.meetings.filter(m=>m.reporting_required!==false).forEach(m=>{
    const fam=famById.get(+m.family_id),type=fam?.family_type||m.family_type||'FI';
-   const key=[type,m.scheduled_date,m.planned_start||'',m.planned_end||'',m.meeting_kind||''].join('|');
-   if(!groupsMap.has(key))groupsMap.set(key,{key,type,date:m.scheduled_date,start:m.planned_start||'',end:m.planned_end||'',kind:m.meeting_kind||'',rows:[]});
+   const exceptional=String(m.meeting_kind||'').toLowerCase().includes('exception');
+   const key=[type,m.scheduled_date,exceptional?(m.meeting_kind||'exception'):'RENCONTRE_COMMUNE',exceptional?(m.planned_start||''):'',exceptional?(m.planned_end||''):''].join('|');
+   if(!groupsMap.has(key))groupsMap.set(key,{key,type,date:m.scheduled_date,start:exceptional?(m.planned_start||''):'',end:exceptional?(m.planned_end||''):'',kind:m.meeting_kind||'',rows:[]});
    groupsMap.get(key).rows.push({meeting:m,family:fam,report:reportsById.get(+m.id)||null});
   });
   return [...groupsMap.values()].map(g=>{const unique=new Map();g.rows.forEach(x=>{const k=+x.meeting.family_id,old=unique.get(k);if(!old||(!old.report&&x.report))unique.set(k,x)});g.rows=[...unique.values()];g.missing=g.rows.filter(x=>!x.report);g.completed=g.rows.length-g.missing.length;return g;}).sort((a,b)=>b.date.localeCompare(a.date)||a.start.localeCompare(b.start));
@@ -45,9 +46,9 @@
   const date=new Date(g.date+'T12:00:00').toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'});
   let rows=g.rows;
   if(mode==='missing')rows=g.missing;
-  const title=mode==='missing'?g.missing.length+' reportings manquants':g.completed+' / '+g.rows.length+' reportings complétés · '+g.missing.length+' manquants';
+  const title=mode==='missing'?g.missing.length+' reporting'+(g.missing.length>1?'s manquants':' manquant')+' sur '+g.rows.length+' '+g.type:g.completed+' / '+g.rows.length+' reportings complétés · '+g.missing.length+' manquants';
   if(mode==='missing'&&!g.missing.length)return '';
-  return '<details class="fi-pu-ranking fi-pu-meeting-group"><summary><span><b>Rencontre du '+date+'</b><small>'+escU(g.type)+(g.start?' · '+escU(g.start.slice(0,5)):'')+'</small></span><strong>'+title+'</strong></summary><div>'+rows.map(x=>'<div class="fi-pu-suggestion"><span><b>'+escU(x.family?.name||'Famille non identifiée')+'</b><small>'+(x.report?'Reporting complété':'Reporting manquant')+'</small></span><strong>'+(x.report?'Fait':'À faire')+'</strong></div>').join('')+'</div></details>';
+  return '<details class="fi-pu-ranking fi-pu-meeting-group"><summary><span><b>Rencontre du '+date+'</b><small>'+escU(g.type)+(g.kind&&String(g.kind).toLowerCase().includes('exception')?' · Rencontre exceptionnelle':' · Rencontre commune')+'</small></span><strong>'+title+'</strong></summary><div>'+rows.map(x=>'<div class="fi-pu-suggestion"><span><b>'+escU(x.family?.name||'Famille non identifiée')+'</b><small>'+(x.report?'Reporting complété':'Reporting manquant')+'</small></span><strong>'+(x.report?'Fait':'À faire')+'</strong></div>').join('')+'</div></details>';
  }
  function reportingMeetingList(d,mode){
   const gs=reportGroups(d),html=gs.map(g=>reportGroupHtml(g,mode)).filter(Boolean).join('');
