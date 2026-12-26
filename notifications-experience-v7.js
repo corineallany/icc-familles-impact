@@ -25,7 +25,7 @@ function fiNotifBindBellV7(){
  h.querySelectorAll('button').forEach(x=>{if(x!==document.getElementById('fiBackBtn')&&!x.classList.contains('notification-center-button-v5')&&(x.textContent.includes('🔔')||/notif/i.test(x.title||'')))x.remove()});
  if(!b){b=document.createElement('button');b.className='ghost notification-center-button-v5';b.title='Notifications';h.prepend(b)}
  const unread=fiNotifUnreadV7();
- b.innerHTML='<span class="fi-notif-bell-icon-v7">♧</span>'+(unread?'<span class="fi-notif-badge-v7">'+(unread>9?'9+':unread)+'</span>':'');
+ b.innerHTML='<span class="fi-notif-bell-icon-v7"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span>'+(unread?'<span class="fi-notif-badge-v7">'+(unread>9?'9+':unread)+'</span>':'');
  b.setAttribute('aria-label',unread?unread+' notifications non lues':'Notifications');
  b.onclick=()=>{fiNotifBellOpenV7=!fiNotifBellOpenV7;document.getElementById('fiNotifBellLayerV7')?.remove();if(fiNotifBellOpenV7){document.body.insertAdjacentHTML('beforeend',fiNotifBellMarkupV7())}};
 }
