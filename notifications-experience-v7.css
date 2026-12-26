@@ -1,0 +1,37 @@
+/* Notifications v7 — cloche compacte et panneau récent, responsive. */
+.notification-center-button-v5{position:relative;display:grid;place-items:center;min-width:40px;min-height:40px;border-radius:12px}
+.fi-notif-bell-icon-v7{font-size:21px;line-height:1;display:block}
+.fi-notif-badge-v7{position:absolute;top:-3px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:20px;background:#c62828;color:white;font-size:10px;font-weight:700;display:grid;place-items:center}
+.fi-notif-backdrop-v7{position:fixed;inset:0;z-index:9998;background:rgba(13,24,46,.12)}
+.fi-notif-popover-v7{position:fixed;z-index:9999;top:76px;right:max(16px,calc((100vw - 1200px)/2));width:min(410px,calc(100vw - 24px));max-height:min(610px,calc(100dvh - 94px));display:flex;flex-direction:column;overflow:hidden;border:1px solid #e4e9f1;border-radius:18px;background:var(--card,#fff);color:var(--text,#182033);box-shadow:0 18px 55px rgba(20,35,65,.2)}
+.fi-notif-popover-v7>header{display:flex;align-items:center;justify-content:space-between;padding:15px 16px;border-bottom:1px solid #edf0f5;font-size:15px}
+.fi-notif-head-actions{display:flex;align-items:center;gap:7px}
+.fi-notif-head-actions button{border:0;background:transparent;border-radius:8px;padding:7px 9px;color:inherit;cursor:pointer;font-size:12px}
+.fi-notif-head-actions button:hover{background:#f0f3f8}
+.fi-notif-recent-v7{overflow:auto;overscroll-behavior:contain}
+.fi-notif-recent-row-v7{display:flex;align-items:flex-start;gap:10px;width:100%;padding:13px 15px;border:0;border-bottom:1px solid #eff1f5;background:transparent;text-align:left;color:inherit;cursor:pointer}
+.fi-notif-recent-row-v7:hover{background:#f7f9fc}
+.fi-notif-recent-row-v7>i{width:8px;height:8px;flex:0 0 8px;margin-top:6px;border-radius:50%;background:transparent}
+.fi-notif-recent-row-v7.is-unread{background:#f5f7ff}
+.fi-notif-recent-row-v7.is-unread>i{background:#2445a0}
+.fi-notif-recent-row-v7>span{display:block;min-width:0;flex:1}
+.fi-notif-recent-row-v7 b{display:block;font-size:13px;line-height:1.35}
+.fi-notif-recent-row-v7 small{display:-webkit-box;margin-top:3px;overflow:hidden;color:#69758a;font-size:11px;line-height:1.4;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.fi-notif-recent-row-v7 time{display:block;margin-top:5px;color:#8a93a3;font-size:10px}
+.fi-notif-empty-v7{padding:34px 16px;text-align:center;color:#7a8497;font-size:13px}
+.fi-notif-popover-v7>footer{padding:9px;border-top:1px solid #edf0f5}
+.fi-notif-popover-v7>footer button{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:10px;border:0;border-radius:10px;background:#f4f6fa;color:#17244a;font-size:13px;font-weight:600;cursor:pointer}
+.fi-notif-popover-v7>footer button:hover{background:#eaf0fb}
+.fi-notif-center-v7{width:min(720px,calc(100vw - 24px))!important;max-width:720px!important;height:min(760px,90dvh)!important;max-height:90dvh!important;padding:24px!important;border-radius:20px!important}
+.fi-notif-center-v7 h2{margin:0 0 4px}
+.fi-notif-subtitle-v7{margin:0 0 14px;color:#788397;font-size:12px}
+.fi-notif-center-v7 .notification-tabs-v5{display:flex!important;grid-template-columns:none!important;gap:7px!important;overflow-x:auto!important;padding:4px 0 12px!important}
+.fi-notif-center-v7 .notification-tabs-v5 button{padding:8px 12px!important;border-radius:999px!important;background:#f1f3f7!important;color:#4b5568!important;font-size:12px!important}
+.fi-notif-center-v7 .notification-tabs-v5 button.active{background:#10266d!important;color:white!important}
+.fi-notif-markall-v7{align-self:flex-end;margin:9px 0 2px;padding:7px 10px;border:0;border-radius:8px;background:transparent;color:#24418b;font-size:12px;font-weight:600;cursor:pointer}
+.fi-notif-center-v7 .notification-list-v5{min-height:0;flex:1;overflow:auto;margin-top:4px}
+.fi-notif-center-v7 .notification-row-v5{grid-template-columns:minmax(0,1fr) auto;padding:13px 8px}
+.fi-notif-center-v7 .notification-copy-v5 p{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.45}
+.fi-notif-center-v7 .notification-copy-v5 b{font-size:13px}
+.fi-notif-center-v7 .notification-actions-v5{align-self:center}
+@media(max-width:600px){.fi-notif-popover-v7{top:68px;right:12px;width:calc(100vw - 24px);max-height:calc(100dvh - 82px)}.fi-notif-center-v7{width:calc(100vw - 16px)!important;height:92dvh!important;max-height:92dvh!important;padding:18px!important}.fi-notif-center-v7 .notification-row-v5{padding:11px 3px}.fi-notif-center-v7 .notification-actions-v5 button{width:29px;height:29px}}
